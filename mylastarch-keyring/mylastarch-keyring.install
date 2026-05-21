@@ -1,0 +1,15 @@
+post_install() {
+	pacman-key --init
+	pacman-key --add /usr/share/pacman/keyrings/mylastarch.gpg
+	pacman-key --lsign-key 97EFD43528962710B9E6ED2EC8B25E49B0428123
+	pacman-key --populate
+}
+
+
+post_upgrade() {
+	pacman-key --init
+	pacman-key --add /usr/share/pacman/keyrings/mylastarch.gpg
+	pacman-key --lsign-key 97EFD43528962710B9E6ED2EC8B25E49B0428123
+	pacman-key --populate
+}
+

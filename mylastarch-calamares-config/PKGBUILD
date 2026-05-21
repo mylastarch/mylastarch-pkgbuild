@@ -1,11 +1,11 @@
-# Maintainer: Erik Dubois <erik.dubois@gmail.com>
+# Maintainer: Dan Cihon <mylastarch@dccathome.com>
 pkgname=mylastarch-calamares-config
 _destname1="/etc"
 _destname2="/etc"
 _destname3="/etc"
 _destname4="/etc"
 pkgver=26.5
-pkgrel=0.77
+pkgrel=123
 pkgdesc="calamares config for MY LAST ARCH"
 arch=('any')
 url="https://github.com/mylastarch"

@@ -1,0 +1,21 @@
+pkgbase=mylastarch-keyring
+pkgname=mylastarch-keyring
+destdir=/usr/share/pacman/keyrings
+pkgver=1
+pkgrel=5
+pkgdesc="mylastarch keyring"
+arch=('x86_64')
+url="https://github.com/mylastarch"
+license=('GPL3')
+source=('mylastarch-keyring.install'
+        'mylastarch.gpg')
+sha256sums=('SKIP'
+            'SKIP')        
+
+install=${pkgname}.install
+package() {
+  mkdir -p ${pkgdir}/$destdir
+  cd ..
+  cp mylastarch.gpg ${pkgdir}/$destdir
+  install -dm 755 "${pkgdir}/$destdir"
+}
