@@ -1,0 +1,28 @@
+# Maintainer: mylastarch <mylastarch@dccathome.com>
+
+pkgname=mylastarch-grub-poly-light
+pkgver=r14.d357c1e
+pkgrel=1
+pkgdesc='Simple light GRUB theme'
+arch=('any')
+url='https://www.pling.com/p/1176413'
+license=('MIT')
+optdepends=('grub-customizer: GUI tool to configure GRUB')
+makedepends=('git')
+source=("poly-light::git+https://github.com/mylastarch/mylastarch-grub-poly-light")
+sha256sums=('SKIP')
+
+pkgver() {
+  cd poly-light
+  printf "r%s.%s" "$(git rev-list --count HEAD)" "$(git rev-parse --short HEAD)"
+}
+
+package() {
+  rm ${srcdir}/poly-light/git-*
+  rm ${srcdir}/poly-light/install.sh
+  rm ${srcdir}/poly-light/setup-our-git-credentials.sh
+  rm -rf ${srcdir}/poly-light/.git
+  install -dm755 "${pkgdir}"/usr/share/grub/themes/
+  install -Dm644 poly-light/LICENSE "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
+  cp -r --no-preserve=ownership poly-light "${pkgdir}"/usr/share/grub/themes/
+}
