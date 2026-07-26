@@ -1,0 +1,27 @@
+--- /tmp/main.py.old	2026-07-24 09:45:54.907915249 -0400
++++ /tmp/main.py.new	2026-07-24 09:45:54.906366832 -0400
+@@ -19,6 +19,7 @@
+ import re
+ 
+ import libcalamares
++import shutil
+ 
+ import gettext
+ 
+@@ -246,14 +247,14 @@
+ 
+     os.makedirs(mount_point, exist_ok=True)
+ 
++    if shutil.which("chcon") is not None:
+     	try:
+         	subprocess.call(['chcon', '--reference=' + raw_mount_point, mount_point])
+-    	except FileNotFoundError as e:
+-        	libcalamares.utils.warning(str(e))
+     	except OSError:
+         	libcalamares.utils.error("Cannot run 'chcon' normally.")
+         	raise
+ 
++
+     fstype = partition.get("fs", "").lower()
+     if fstype == "unformatted":
+         return

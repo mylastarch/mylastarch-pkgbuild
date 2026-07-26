@@ -1,0 +1,30 @@
+# Maintainer: Dan Cihon <mylastarch@dccathome.com>
+pkgname=mylastarch-cinnamon-config
+#_destname1="/etc/skel/.config/cinnamon/backgrounds"
+_destname2="/etc/skel/.config/fastfetch/"
+_destname3="/etc/skel/.config/dconf/"
+_destname4="/etc"
+pkgver=26.5
+pkgrel=01
+pkgdesc="cinnamon config for MY LAST ARCH"
+arch=('x86_64')
+url="https://github.com/mylastarch"
+license=('GPL3')
+makedepends=('git')
+depends=()
+conflicts=()
+provides=("${pkgname}")
+options=(!strip !emptydirs)
+source=(${pkgname}::"git+${url}/${pkgname}")
+sha256sums=('SKIP')
+package() {
+	#mkdir -p "${pkgdir}${_destname}"
+	#cp -r "${srcdir}/${pkgname}/calamares/"* "${pkgdir}${destname}"
+#	install -dm755 ${pkgdir}${_destname1}
+	install -dm755 ${pkgdir}${_destname2}
+	install -dm755 ${pkgdir}${_destname3}
+#	cp -r ${srcdir}/${pkgname}${_destname1}/* ${pkgdir}${_destname1}
+	cp -r ${srcdir}/${pkgname}${_destname2}/* ${pkgdir}${_destname2}
+	cp -r ${srcdir}/${pkgname}${_destname3}/* ${pkgdir}${_destname3}
+
+}

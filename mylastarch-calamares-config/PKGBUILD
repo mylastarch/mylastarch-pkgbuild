@@ -4,8 +4,8 @@ _destname1="/etc"
 _destname2="/etc"
 _destname3="/etc"
 _destname4="/etc"
-pkgver=26.5
-pkgrel=133
+pkgver=26.7
+pkgrel=32
 pkgdesc="calamares config for MY LAST ARCH"
 arch=('x86_64')
 url="https://github.com/mylastarch"
@@ -18,8 +18,11 @@ options=(!strip !emptydirs)
 source=(${pkgname}::"git+${url}/${pkgname}")
 sha256sums=('SKIP')
 package() {
-	#mkdir -p "${pkgdir}${_destname}"
-	#cp -r "${srcdir}/${pkgname}/calamares/"* "${pkgdir}${destname}"
-	install -dm755 ${pkgdir}${_destname1}
-	cp -r ${srcdir}/${pkgname}${_destname1}/* ${pkgdir}${_destname1}
+    install -dm755 ${pkgdir}${_destname1}
+    cp -r ${srcdir}/${pkgname}${_destname1}/* ${pkgdir}${_destname1}
+    # Install usr directory if it exists
+    if [ -d ${srcdir}/${pkgname}/usr ]; then
+        install -dm755 ${pkgdir}/usr
+        cp -r ${srcdir}/${pkgname}/usr/* ${pkgdir}/usr
+    fi
 }

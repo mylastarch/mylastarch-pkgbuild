@@ -4,7 +4,7 @@ destination1=$HOME"/CARLI/mylastarch_repo/x86_64/"
 
 destiny=$destination1
 
-search1="mylastarch-calamares"
+search1="mylastarch-cinnamon"
 search=$search1
 
 tput setaf 2
@@ -32,7 +32,7 @@ rm -rf pkg src
 echo "deleting unnecessary files"
 echo "#############################################################################################"
 
-rm -rf mylastarch-calamares-*
+rm -rf mylastarch-cinnamon-*
 
 tput setaf 8
 echo "#############################################################################################"

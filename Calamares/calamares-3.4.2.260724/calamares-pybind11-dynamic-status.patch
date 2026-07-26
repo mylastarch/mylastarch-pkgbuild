@@ -1,0 +1,37 @@
+diff --git a/src/libcalamares/pybind11/PythonJob.cpp b/src/libcalamares/pybind11/PythonJob.cpp
+index 1d48c61..5282ebc 100644
+--- a/src/libcalamares/pybind11/PythonJob.cpp
++++ b/src/libcalamares/pybind11/PythonJob.cpp
+@@ -402,6 +402,30 @@ Job::configuration() const
+ void
+ Job::emitProgress( double progressValue )
+ {
+-    // TODO: update prettyname
++    // This is called synchronously from libcalamares.job.setprogress()
++    // while the embedded interpreter and the Python module namespace are
++    // alive. Refresh the status text before notifying JobQueue, matching
++    // the behavior of the older Boost.Python backend.
++    try
++    {
++        auto scope = py::module_::import( "__main__" ).attr( "__dict__" );
++        static constexpr char key_status[] = "pretty_status_message";
++
++        if ( scope.contains( key_status ) )
++        {
++            const py::object func = scope[ key_status ];
++            const auto status = func().cast< std::string >();
++            const auto message = QString::fromUtf8( status.c_str() ).trimmed();
++            if ( !message.isEmpty() )
++            {
++                m_d->description = message;
++            }
++        }
++    }
++    catch ( const py::cast_error& )
++    {
++        // Keep the previous description if the callback returns a non-string.
++    }
++
+     emit progress( progressValue );
+ }
+ 

@@ -1,0 +1,32 @@
+From: Arch Linux Calamares package maintainer
+Subject: [PATCH] mount: do not copy SELinux contexts
+
+Arch Linux does not enable SELinux in its standard configuration. Do not
+invoke chcon while creating target mount points. This avoids repeated
+FileNotFoundError warnings on live systems that intentionally do not ship
+the utility.
+
+Directory creation, permissions, and mount behavior are unchanged.
+
+---
+ src/modules/mount/main.py | 7 -------
+ 1 file changed, 7 deletions(-)
+
+diff --git a/src/modules/mount/main.py b/src/modules/mount/main.py
+index 111111111..222222222 100644
+--- a/src/modules/mount/main.py
++++ b/src/modules/mount/main.py
+@@ -247,11 +247,4 @@ def mount_partition(root_mount_point, partition, partitions, mount_options,
+     os.makedirs(mount_point, exist_ok=True)
+ 
+-    try:
+-        subprocess.call(['chcon', '--reference=' + raw_mount_point, mount_point])
+-    except FileNotFoundError as e:
+-        libcalamares.utils.warning(str(e))
+-    except OSError:
+-        libcalamares.utils.error("Cannot run 'chcon' normally.")
+-        raise
+ 
+     fstype = partition.get("fs", "").lower()
+-- 
+2.50.1

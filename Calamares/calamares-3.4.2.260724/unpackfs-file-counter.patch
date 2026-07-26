@@ -1,0 +1,43 @@
+--- a/src/modules/unpackfs/main.py	2026-07-01 16:36:28.199381912 -0400
++++ b/src/modules/unpackfs/main.py	2026-07-04 07:46:02.497533119 -0400
+@@ -187,6 +187,31 @@
+             args.extend(["--exclude", f])
+     args.extend(['--progress', source, dest])
+ 
++    import pty, select
++
++    def run_with_pty(args, callback):
++        master, slave = pty.openpty()
++        proc = subprocess.Popen(args, stdout=slave, stderr=slave, close_fds=True)
++        os.close(slave)
++        buf = b''
++        while True:
++            try:
++                r, _, _ = select.select([master], [], [], 0.5)
++                if r:
++                    data = os.read(master, 4096)
++                    if not data:
++                        break
++                    buf += data
++                    lines = buf.split(b'\n')
++                    buf = lines[-1]
++                    for l in lines[:-1]:
++                        callback(l.decode('utf-8', errors='replace'))
++            except OSError:
++                break
++        proc.wait()
++        os.close(master)
++        return proc.returncode
++
+     # last_num_files_copied trails num_files_copied, and whenever at least 107 more
+     # files (file_count_chunk) have been copied, progress is reported and
+     # last_num_files_copied is updated. The chunk size isn't "tidy"
+@@ -230,7 +255,7 @@
+                 progress_cb(num_files_copied, num_files_total_local)
+ 
+     try:
+-        returncode = libcalamares.utils.host_env_process_output(args, output_cb)
++        returncode = run_with_pty(args, output_cb)
+     except subprocess.CalledProcessError as e:
+         returncode = e.returncode
+ 

@@ -1,12 +1,15 @@
 # Maintainer: Philip Müller <philm[at]manjaro[dog]org>
 
 pkgname=calamares
-pkgver=3.4.2
-_pkgver=3.4.2
-pkgrel=4
+_pkgname=calamares
+pkgver=3.4.2.260725
+#_pkgver=3.4.2
+_commit=841b478
+_replacethisversion=3.4.2
+pkgrel=05
 pkgdesc='Distribution-independent installer framework'
 arch=('i686' 'x86_64')
-url="https://codeberg.org/Calamares/calamares/releases/download"
+url="https://codeberg.org/Calamares/calamares/"
 license=(
   'BSD-2-Clause'
   'CC0-1.0'
@@ -50,21 +53,36 @@ backup=(
   'usr/share/calamares/modules/unpackfs.conf'
 )
 source=(
-  "$pkgname-$pkgver.tar.gz::$url/v$pkgver/calamares-$pkgver.tar.gz"
+  "$pkgname::git+https://codeberg.org/Calamares/calamares#commit=$_commit"
+#  "unpackfs-file-counter.patch"
+  'calamares.desktop'
+#  "mount-skip-chcon-if-missing.patch")
+  "0001-mount-do-not-run-chcon.patch"
+  "calamares-pybind11-dynamic-status.patch"
   )
-sha256sums=('733bbbb00dc9f84874bd5c22960952f317ea2537565431179fa2152b2fbfdccc')
+sha256sums=('c06dd6c394438a3a49570297fb28ef3cc615eb0b2171e978deaeeeb7e86db90d'
+            '4ac691d7d5779c7de58561c2c43f8bd9e90ee781242466534165f05edb7bcad5'
+            'a28eacf63194dd17cdeed45ea0e02f458d0b43e7160cb2f2c1a81288235b97d9'
+            '2714fe1cb3dfa1a946bf63fa94d176a73b227bad2a10550bdc1bc1a0e434dc93')
 
 prepare() {
-   cd ${srcdir}/calamares-${pkgver}
+   cd ${srcdir}/calamares
   
   # change version
   sed -i -e "s|$pkgver|$_pkgver|g" CMakeLists.txt
 #  _ver="$(cat CMakeLists.txt | grep -m3 -e "  VERSION" | grep -o "[[:digit:]]*" | xargs | sed s'/ /./g')"
   _ver="$pkgver"
-  printf 'Version: %s-%s' "${_ver}" "${pkgrel}"
+  #printf 'Version: %s-%s' "${_ver}" "${pkgrel}"
   echo ""
   sed -i -e "s|\${CALAMARES_VERSION_MAJOR}.\${CALAMARES_VERSION_MINOR}.\${CALAMARES_VERSION_PATCH}|${_ver}-${pkgrel}|g" CMakeLists.txt
   sed -i -e "s|CALAMARES_VERSION_RC 1|CALAMARES_VERSION_RC 0|g" CMakeLists.txt
+# run this command to make the .patch file:
+# cd /home/demo/CARLI/CALAMARES/github
+# git diff src/modules/unpackfs/main.py > /home/demo/MYLASTARCH/mylastarch-pkgbuild/Calamares/calamares-3.4.2.260619/unpackfs-file-counter.patch
+
+# add file counter to unpackfs progress
+#  patch -p1 < "${srcdir}/unpackfs-file-counter.patch"
+
 
   # change branding
   
@@ -81,7 +99,7 @@ prepare() {
 }
 
 build() {
-  cd ${srcdir}/calamares-${pkgver}
+  cd ${srcdir}/calamares
 
   mkdir -p build
   cd build
@@ -99,10 +117,10 @@ build() {
 }
 
 package() {
-  cd ${srcdir}/calamares-${pkgver}/build
+  cd ${srcdir}/calamares/build
   make DESTDIR="$pkgdir" install
   #install -Dm644 "../data/manjaro-icon.svg" "$pkgdir/usr/share/icons/hicolor/scalable/apps/calamares.svg"
-  #install -Dm644 "../data/calamares.desktop" "$pkgdir/usr/share/applications/calamares.desktop"
+  install -Dm644 "${srcdir}/calamares.desktop" "$pkgdir/usr/share/applications/calamares.desktop"
   #install -Dm755 "../data/calamares_polkit" "$pkgdir/usr/bin/calamares_polkit"
   #install -Dm644 "../data/49-nopasswd-calamares.rules" "$pkgdir/etc/polkit-1/rules.d/49-nopasswd-calamares.rules"
   #chmod 750      "$pkgdir"/etc/polkit-1/rules.d
