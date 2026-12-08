@@ -1,0 +1,21 @@
+_mylastarch_hwtool_profiles() {
+    printf '%s\n' intel_xe intel_i915 amd_amdgpu amd_legacy nvidia_open \
+        nvidia_nouveau vm_vmware vm_virtualbox vm_qemu broadcom_wl generic
+}
+
+_mylastarch_hwtool_complete() {
+    local current previous
+    COMPREPLY=()
+    current="${COMP_WORDS[COMP_CWORD]}"
+    previous="${COMP_WORDS[COMP_CWORD-1]}"
+    case "$previous" in
+        --install|--remove)
+            mapfile -t COMPREPLY < <(compgen -W "$(_mylastarch_hwtool_profiles)" -- "$current")
+            ;;
+        *)
+            mapfile -t COMPREPLY < <(compgen -W '--help --version --list --recommended --check --install-recommended --install --remove' -- "$current")
+            ;;
+    esac
+}
+
+complete -F _mylastarch_hwtool_complete mylastarch-hwtool

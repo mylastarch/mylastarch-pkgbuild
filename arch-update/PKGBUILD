@@ -1,0 +1,65 @@
+# Maintainer: MyLastArch <mylastarch@dccathome.com>
+# Upstream/AUR maintainer: Robin Candau <antiz@archlinux.org>
+
+pkgname=arch-update
+pkgver=4.4.5
+pkgrel=1
+pkgdesc='Interactive Arch Linux update notifier and applier with a tray applet'
+arch=('x86_64' 'aarch64')
+url='https://github.com/Antiz96/arch-update'
+license=('GPL-3.0-or-later')
+depends=(
+  'archlinux-contrib'
+  'bash'
+  'curl'
+  'diffutils'
+  'fakeroot'
+  'glib2'
+  'glibc'
+  'hicolor-icon-theme'
+  'htmlq'
+  'libgcc'
+  'pacman'
+  'pacman-contrib'
+  'systemd'
+  'util-linux'
+  'xdg-utils'
+)
+makedepends=('cargo' 'scdoc')
+checkdepends=('bats')
+options=('!debug')
+optdepends=(
+  'alhp-utils: check ALHP build queues or outdated mirrors'
+  'flatpak: Flatpak update support'
+  'libnotify: desktop update notifications'
+  'neovim: pacdiff editor when EDITOR=nvim'
+  'opendoas: privilege elevation'
+  'paru: AUR update support'
+  'pikaur: AUR update support'
+  'sudo: privilege elevation'
+  'sudo-rs: privilege elevation'
+  'vim: default pacdiff editor'
+  'yay: AUR update support'
+)
+source=("${pkgname}-${pkgver}.tar.gz::${url}/archive/v${pkgver}.tar.gz")
+sha256sums=('0f8d4c03d1710137754c997325e0cce9cb9d02cdf20ddec60f21f1272767dbf5')
+
+prepare() {
+  cd "${pkgname}-${pkgver}"
+  make clean
+}
+
+build() {
+  cd "${pkgname}-${pkgver}"
+  make
+}
+
+check() {
+  cd "${pkgname}-${pkgver}"
+  make test
+}
+
+package() {
+  cd "${pkgname}-${pkgver}"
+  make PREFIX=/usr DESTDIR="${pkgdir}" install
+}

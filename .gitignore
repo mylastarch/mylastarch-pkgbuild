@@ -1,0 +1,18 @@
+# makepkg working directories
+**/pkg/
+**/src/
+
+# Built packages, signatures, and downloaded source archives
+*.pkg.tar.*
+*.tar.gz
+*.tar.xz
+
+# Python and tool caches
+**/__pycache__/
+**/.ruff_cache/
+*.py[cod]
+
+# Editor and temporary files
+*~
+*.swp
+.DS_Store

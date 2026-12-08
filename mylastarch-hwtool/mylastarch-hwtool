@@ -1,0 +1,362 @@
+#!/usr/bin/env python3
+"""MyLastArch hardware profile manager.
+
+The profile-oriented design was inspired by EndeavourOS eos-hwtool, released
+under GPL-3.0. This implementation is written for MyLastArch, mkinitcpio, its
+offline Calamares installation, and its Broadcom wireless compatibility needs.
+"""
+
+from __future__ import annotations
+
+import argparse
+import fnmatch
+import os
+import re
+import subprocess
+import sys
+from collections.abc import Iterable
+from pathlib import Path
+
+VERSION = "1.0.0"
+MKINITCPIO_DROPIN = Path("/etc/mkinitcpio.conf.d/90-mylastarch-hardware.conf")
+BROADCOM_DROPIN = Path("/etc/modprobe.d/90-mylastarch-broadcom-wl.conf")
+
+PROFILES = {
+    "intel_xe": {
+        "description": "Intel Xe graphics",
+        "packages": {"mesa", "vulkan-intel", "intel-media-driver", "gst-plugin-va", "vpl-gpu-rt"},
+        "modules": {"xe"},
+        "services": set(),
+    },
+    "intel_i915": {
+        "description": "Intel i915 graphics",
+        "packages": {"mesa", "vulkan-intel", "intel-media-driver", "gst-plugin-va", "libva-intel-driver"},
+        "modules": {"i915"},
+        "services": set(),
+    },
+    "amd_amdgpu": {
+        "description": "AMD amdgpu graphics",
+        "packages": {"mesa", "vulkan-radeon", "gst-plugin-va"},
+        "modules": {"amdgpu"},
+        "services": set(),
+    },
+    "amd_legacy": {
+        "description": "AMD legacy Radeon graphics",
+        "packages": {"mesa", "vulkan-radeon"},
+        "modules": {"radeon"},
+        "services": set(),
+    },
+    "nvidia_open": {
+        "description": "NVIDIA open kernel modules for Turing and newer GPUs",
+        "packages": {"nvidia-open-dkms", "nvidia-utils", "nvidia-settings", "opencl-nvidia", "libva-nvidia-driver", "egl-wayland", "libxnvctrl"},
+        "modules": {"nvidia", "nvidia_modeset", "nvidia_uvm", "nvidia_drm"},
+        "services": set(),
+    },
+    "nvidia_nouveau": {
+        "description": "NVIDIA Nouveau for pre-Turing GPUs",
+        "packages": {"mesa", "vulkan-nouveau"},
+        "modules": {"nouveau"},
+        "services": set(),
+    },
+    "vm_vmware": {
+        "description": "VMware guest integration",
+        "packages": {"mesa", "open-vm-tools", "vulkan-swrast"},
+        "modules": set(),
+        "services": {"vmtoolsd.service", "vmware-vmblock-fuse.service"},
+    },
+    "vm_virtualbox": {
+        "description": "VirtualBox guest integration",
+        "packages": {"mesa", "virtualbox-guest-utils-nox", "vulkan-swrast"},
+        "modules": {"vboxguest", "vboxsf", "vboxvideo"},
+        "services": {"vboxservice.service"},
+    },
+    "vm_qemu": {
+        "description": "QEMU/KVM guest integration",
+        "packages": {"mesa", "qemu-guest-agent", "spice-vdagent", "vulkan-virtio"},
+        "modules": set(),
+        "services": {"qemu-guest-agent.service"},
+    },
+    "broadcom_wl": {
+        "description": "Broadcom proprietary WL wireless driver",
+        "packages": {"broadcom-wl-dkms", "dkms", "linux-headers"},
+        "modules": {"wl"},
+        "services": set(),
+    },
+    "generic": {
+        "description": "Generic Mesa software and modesetting support",
+        "packages": {"mesa", "vulkan-swrast"},
+        "modules": set(),
+        "services": set(),
+    },
+}
+
+
+def run(command: list[str], *, capture: bool = False, check: bool = False) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(command, text=True, capture_output=capture, check=check)
+
+
+def command_output(command: list[str]) -> str:
+    try:
+        result = run(command, capture=True)
+    except OSError:
+        return ""
+    return result.stdout.strip() if result.returncode == 0 else ""
+
+
+def read_probe(command: list[str], environment_name: str) -> str:
+    fixture = os.environ.get(environment_name)
+    if fixture:
+        try:
+            return Path(fixture).read_text(encoding="utf-8")
+        except OSError as error:
+            raise RuntimeError(f"cannot read {environment_name} fixture {fixture}: {error}") from error
+    return command_output(command)
+
+
+def parse_lspci_machine(text: str) -> list[dict[str, str]]:
+    devices: list[dict[str, str]] = []
+    current: dict[str, str] = {}
+    for raw_line in text.splitlines() + [""]:
+        line = raw_line.strip()
+        if not line:
+            if current:
+                devices.append(current)
+                current = {}
+            continue
+        key, separator, value = line.partition(":")
+        if separator:
+            current[key.strip().lower()] = value.strip()
+    return devices
+
+
+def bracket_id(value: str) -> str:
+    match = re.search(r"\[([0-9a-fA-F]{4})\]", value)
+    return match.group(1).lower() if match else ""
+
+
+def loaded_or_available_module(device: dict[str, str]) -> str:
+    return device.get("driver", device.get("module", "")).split(",", 1)[0].strip()
+
+
+def nvidia_profile(device_name: str) -> str:
+    family_match = re.search(r"\b(TU|GA|AD|GB)[0-9A-Z]+\b", device_name, re.IGNORECASE)
+    return "nvidia_open" if family_match else "nvidia_nouveau"
+
+
+def detect_gpu_profiles() -> tuple[list[str], list[str]]:
+    text = read_probe(["lspci", "-kmmnnv", "-d", "*:*:03xx"], "MYLASTARCH_HWTOOL_GPU_FIXTURE")
+    profiles: list[str] = []
+    descriptions: list[str] = []
+    for device in parse_lspci_machine(text):
+        vendor = bracket_id(device.get("vendor", ""))
+        name = device.get("device", "Unknown graphics device")
+        module = loaded_or_available_module(device)
+        if vendor == "8086":
+            profile = "intel_xe" if module == "xe" or re.search(r"\b(Xe|Battlemage|Lunar Lake)\b", name, re.IGNORECASE) else "intel_i915"
+        elif vendor in {"1002", "1022"}:
+            profile = "amd_legacy" if module == "radeon" else "amd_amdgpu"
+        elif vendor == "10de":
+            profile = nvidia_profile(name)
+        else:
+            profile = "generic"
+        if profile not in profiles:
+            profiles.append(profile)
+        descriptions.append(f"GPU: {device.get('vendor', 'Unknown vendor')} - {name} -> {profile}")
+    return profiles, descriptions
+
+
+def detect_vm_profile() -> tuple[list[str], list[str]]:
+    forced = os.environ.get("MYLASTARCH_HWTOOL_VIRT")
+    virtual = forced if forced is not None else command_output(["systemd-detect-virt"])
+    mapping = {
+        "vmware": "vm_vmware",
+        "oracle": "vm_virtualbox",
+        "qemu": "vm_qemu",
+        "kvm": "vm_qemu",
+    }
+    if virtual in mapping:
+        profile = mapping[virtual]
+        return [profile], [f"Virtualization: {virtual} -> {profile}"]
+    if virtual and virtual != "none":
+        return ["generic"], [f"Virtualization: {virtual} -> generic"]
+    return [], []
+
+
+def module_resolves_alias(module: str, modalias: str) -> bool:
+    resolved = command_output(["modprobe", "--resolve-alias", modalias]).splitlines()
+    if module in resolved:
+        return True
+    aliases = command_output(["modinfo", "-F", "alias", module]).splitlines()
+    return any(fnmatch.fnmatchcase(modalias.lower(), alias.lower()) for alias in aliases)
+
+
+def detect_broadcom_profile() -> tuple[list[str], list[str]]:
+    forced = os.environ.get("MYLASTARCH_HWTOOL_BROADCOM")
+    if forced is not None:
+        if forced.lower() in {"1", "true", "yes", "wl"}:
+            return ["broadcom_wl"], ["Broadcom wireless fixture -> broadcom_wl"]
+        return [], ["Broadcom wireless fixture -> open kernel driver"]
+
+    descriptions: list[str] = []
+    for device_path in sorted(Path("/sys/bus/pci/devices").glob("*")):
+        try:
+            vendor = (device_path / "vendor").read_text().strip().lower()
+            device_class = (device_path / "class").read_text().strip().lower()
+            modalias = (device_path / "modalias").read_text().strip()
+        except OSError:
+            continue
+        if vendor == "0x14e4" and device_class.startswith("0x0280"):
+            if module_resolves_alias("wl", modalias):
+                descriptions.append(f"Broadcom wireless {device_path.name} -> broadcom_wl")
+                return ["broadcom_wl"], descriptions
+            descriptions.append(f"Broadcom wireless {device_path.name} -> open kernel driver")
+    return [], descriptions
+
+
+def detect_profiles() -> tuple[list[str], list[str]]:
+    profiles: list[str] = []
+    descriptions: list[str] = []
+    vm_profiles, vm_descriptions = detect_vm_profile()
+    gpu_profiles, gpu_descriptions = detect_gpu_profiles()
+    wireless_profiles, wireless_descriptions = detect_broadcom_profile()
+    for profile in vm_profiles + gpu_profiles + wireless_profiles:
+        if profile not in profiles:
+            profiles.append(profile)
+    descriptions.extend(vm_descriptions + gpu_descriptions + wireless_descriptions)
+    if not profiles:
+        profiles.append("generic")
+        descriptions.append("No recognized hardware profile -> generic")
+    return profiles, descriptions
+
+
+def require_root() -> None:
+    if os.geteuid() != 0:
+        raise SystemExit("This operation requires root privileges; run it with sudo.")
+
+
+def installed(package: str) -> bool:
+    return run(["pacman", "-Qq", package], capture=True).returncode == 0
+
+
+def packages_for(profiles: Iterable[str]) -> list[str]:
+    return sorted({package for profile in profiles for package in PROFILES[profile]["packages"]})
+
+
+def modules_for(profiles: Iterable[str]) -> list[str]:
+    preferred = ["i915", "xe", "amdgpu", "radeon", "nouveau", "nvidia", "nvidia_modeset", "nvidia_uvm", "nvidia_drm", "vboxguest", "vboxsf", "vboxvideo", "wl"]
+    selected = {module for profile in profiles for module in PROFILES[profile]["modules"]}
+    return [module for module in preferred if module in selected]
+
+
+def services_for(profiles: Iterable[str]) -> list[str]:
+    return sorted({service for profile in profiles for service in PROFILES[profile]["services"]})
+
+
+def configure_broadcom(profiles: Iterable[str]) -> bool:
+    enabled = "broadcom_wl" in profiles
+    if enabled:
+        BROADCOM_DROPIN.parent.mkdir(parents=True, exist_ok=True)
+        BROADCOM_DROPIN.write_text(
+            "# Generated by mylastarch-hwtool for detected Broadcom WL hardware.\n"
+            "blacklist b43\nblacklist b43legacy\nblacklist brcmsmac\n"
+            "blacklist bcma\nblacklist ssb\n",
+            encoding="utf-8",
+        )
+    elif BROADCOM_DROPIN.exists():
+        BROADCOM_DROPIN.unlink()
+    return enabled
+
+
+def configure_installed(profiles: list[str], *, rebuild: bool = True) -> None:
+    require_root()
+    selected_modules = [module for module in modules_for(profiles) if command_output(["modinfo", module])]
+    MKINITCPIO_DROPIN.parent.mkdir(parents=True, exist_ok=True)
+    quoted_modules = " ".join(selected_modules)
+    MKINITCPIO_DROPIN.write_text(
+        "# Generated by mylastarch-hwtool. Re-run the tool after changing hardware profiles.\n"
+        f"MODULES=({quoted_modules})\n",
+        encoding="utf-8",
+    )
+    configure_broadcom(profiles)
+    for service in services_for(profiles):
+        if run(["systemctl", "enable", service]).returncode != 0:
+            print(f"WARNING: could not enable {service}", file=sys.stderr)
+    if rebuild and Path("/usr/bin/mkinitcpio").exists() and run(["mkinitcpio", "-P"]).returncode != 0:
+        raise SystemExit("mkinitcpio failed while applying the hardware profile")
+
+
+def install_profiles(profiles: list[str]) -> None:
+    require_root()
+    packages = packages_for(profiles)
+    if packages and run(["pacman", "-Syu", "--needed", *packages]).returncode != 0:
+        raise SystemExit("Pacman failed while installing the selected hardware profile")
+    configure_installed(profiles)
+
+
+def remove_profiles(profiles: list[str]) -> None:
+    require_root()
+    protected = {"mesa", "vulkan-swrast", "dkms", "linux-headers"}
+    packages = [package for package in packages_for(profiles) if package not in protected and installed(package)]
+    if packages and run(["pacman", "-Rns", *packages]).returncode != 0:
+        raise SystemExit("Pacman failed while removing the selected hardware profile")
+    detected, _ = detect_profiles()
+    configure_installed([profile for profile in detected if profile not in profiles])
+
+
+def validate_profiles(names: list[str]) -> list[str]:
+    invalid = [name for name in names if name not in PROFILES]
+    if invalid:
+        raise SystemExit(f"Unknown profile(s): {', '.join(invalid)}")
+    return names
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Manage MyLastArch GPU, VM, and Broadcom wireless driver profiles")
+    parser.add_argument("--version", action="version", version=f"%(prog)s {VERSION}")
+    parser.add_argument("--list", action="store_true", help="list compatible profiles for detected hardware")
+    parser.add_argument("--recommended", action="store_true", help="show recommended profiles (default)")
+    parser.add_argument("--check", action="store_true", help="check packages for recommended profiles")
+    parser.add_argument("--install-recommended", action="store_true", help="install and configure recommended profiles")
+    parser.add_argument("--install", nargs="+", metavar="PROFILE", help="install and configure selected profiles")
+    parser.add_argument("--remove", nargs="+", metavar="PROFILE", help="remove selected profiles")
+    parser.add_argument("--configure-installed", action="store_true", help="configure detected drivers already present on the system")
+    parser.add_argument("--no-rebuild", action="store_true", help=argparse.SUPPRESS)
+    args = parser.parse_args()
+
+    detected, descriptions = detect_profiles()
+    if args.list or args.recommended or not any((args.check, args.install_recommended, args.install, args.remove, args.configure_installed)):
+        for description in descriptions:
+            print(description)
+        print("Recommended profiles:")
+        for profile in detected:
+            print(f"  {profile}: {PROFILES[profile]['description']}")
+        return 0
+    if args.check:
+        for profile in detected:
+            missing = [package for package in packages_for([profile]) if not installed(package)]
+            print(f"{profile}: " + (f"missing {', '.join(missing)}" if missing else "complete"))
+        return 0
+    if args.install_recommended:
+        install_profiles(detected)
+        return 0
+    if args.install:
+        install_profiles(validate_profiles(args.install))
+        return 0
+    if args.remove:
+        remove_profiles(validate_profiles(args.remove))
+        return 0
+    if args.configure_installed:
+        missing = [package for package in packages_for(detected) if not installed(package)]
+        if missing:
+            print("WARNING: recommended packages not installed: " + ", ".join(missing), file=sys.stderr)
+        configure_installed(detected, rebuild=not args.no_rebuild)
+        return 0
+    return 0
+
+
+if __name__ == "__main__":
+    try:
+        raise SystemExit(main())
+    except RuntimeError as error:
+        print(f"ERROR: {error}", file=sys.stderr)
+        raise SystemExit(1) from error

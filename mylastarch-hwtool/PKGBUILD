@@ -1,0 +1,28 @@
+# Maintainer: Dan Cihon <mylastarch@dccathome.com>
+# Hardware-profile design inspired by EndeavourOS eos-hwtool (GPL-3.0).
+
+pkgname=mylastarch-hwtool
+pkgver=1.0.0
+pkgrel=1
+pkgdesc='MyLastArch GPU, virtual-machine, and Broadcom wireless driver manager'
+arch=('any')
+url='https://github.com/mylastarch'
+license=('GPL-3.0-or-later')
+depends=('bash' 'mkinitcpio' 'pacman' 'pciutils' 'python' 'systemd')
+optdepends=('dkms: build DKMS drivers such as broadcom-wl and nvidia-open'
+            'linux-headers: build DKMS drivers for the standard Arch kernel'
+            'sudo: run package-management operations from a desktop account')
+source=('mylastarch-hwtool'
+        'mylastarch-hwtool.bash-completion'
+        'NOTICE')
+sha256sums=('a3157e84ffe41941fcf71762a896c7f3d877b32788c7287a4efc1e7cd651a00c'
+            'f0c192e9bd62b2516b1f74d145fdabfa9430d3f958d9885af4b75a20c89468e1'
+            '2d2eddea2a11eae480e4b746f085e61741f6017935e6a5ff30696283091ff686')
+
+package() {
+    install -Dm755 "$srcdir/mylastarch-hwtool" "$pkgdir/usr/bin/mylastarch-hwtool"
+    install -Dm644 "$srcdir/mylastarch-hwtool.bash-completion" \
+        "$pkgdir/usr/share/bash-completion/completions/mylastarch-hwtool"
+    install -Dm644 "$srcdir/NOTICE" \
+        "$pkgdir/usr/share/doc/$pkgname/NOTICE"
+}
