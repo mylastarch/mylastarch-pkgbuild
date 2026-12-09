@@ -1,6 +1,6 @@
 pkgname=sunisupos-grub-theme
 pkgver=1.0.0
-pkgrel=1
+pkgrel=2
 pkgdesc='SunisUpOS Rising U theme for GRUB'
 arch=('any')
 url='https://github.com/mylastarch'
@@ -11,13 +11,29 @@ replaces=('mylastarch-viper-grub-theme')
 source=('theme.txt'
         'background.png'
         'select_c.png'
+        'select_n.png'
+        'select_s.png'
+        'select_e.png'
+        'select_w.png'
+        'select_ne.png'
+        'select_nw.png'
+        'select_se.png'
+        'select_sw.png'
         'sunisupos.png'
         'arch.png'
         'gnu-linux.png'
         'LICENSE')
-sha256sums=('06fa6ad072f14431b9f57a4370d3985b359a395c10f36ba7a66a21f7491107ae'
+sha256sums=('73dc1e2e00fca1d2bb5670fb35ab8be6cc678590b8b89463948e3622d6b9fb41'
             '91f8354d3c17f5ecd56f5de40820ef9e50910c405d6f1028c0d90b01e2f44658'
-            '06d77fdc6de45bea2c346444fc12b2b9dbab1f05fb4a83ee9eeb511d4952b4d4'
+            '03abb7b93f9c10a2f503c128d22cdf10c8e1adfb606b1cc674d1a1ac420709e1'
+            'f503b713068be16927cad5529443a208c0e1bc6cb041dd178b85753ec754de24'
+            'f503b713068be16927cad5529443a208c0e1bc6cb041dd178b85753ec754de24'
+            '1387fd09b074b7dfac626cd038f2c16c54777d1d0ec0162b586faa60036e5d86'
+            '1387fd09b074b7dfac626cd038f2c16c54777d1d0ec0162b586faa60036e5d86'
+            '4c2601186a3c475702742927bf85525f34953a423f6afc9b832a1eea45ffe10a'
+            '4c2601186a3c475702742927bf85525f34953a423f6afc9b832a1eea45ffe10a'
+            '4c2601186a3c475702742927bf85525f34953a423f6afc9b832a1eea45ffe10a'
+            '4c2601186a3c475702742927bf85525f34953a423f6afc9b832a1eea45ffe10a'
             'c270c6a6b95b0ac39a95f2c56cad70f70dd3a17afdfc78bdf3a600b5c34b819d'
             'c270c6a6b95b0ac39a95f2c56cad70f70dd3a17afdfc78bdf3a600b5c34b819d'
             'c270c6a6b95b0ac39a95f2c56cad70f70dd3a17afdfc78bdf3a600b5c34b819d'
@@ -30,7 +46,11 @@ package() {
     install -d "$pkgdir/usr/share/grub/themes/$theme_dir"
     install -d "$pkgdir/boot/grub/themes/$theme_dir"
 
-    for source_file in theme.txt background.png select_c.png sunisupos.png arch.png gnu-linux.png; do
+    for source_file in \
+        theme.txt background.png \
+        select_c.png select_n.png select_s.png select_e.png select_w.png \
+        select_ne.png select_nw.png select_se.png select_sw.png \
+        sunisupos.png arch.png gnu-linux.png; do
         install -Dm644 "$srcdir/$source_file" \
             "$pkgdir/usr/share/grub/themes/$theme_dir/$source_file"
         install -Dm644 "$srcdir/$source_file" \

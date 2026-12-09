@@ -13,7 +13,15 @@ regenerated with:
 
 ```sh
 rsvg-convert -w 1920 -h 1080 background.svg -o background.png
-rsvg-convert -w 32 -h 32 select.svg -o select_c.png
+rsvg-convert -w 8 -h 8 select.svg -o select_c.png
+rsvg-convert -w 8 -h 2 select.svg -o select_n.png
+rsvg-convert -w 8 -h 2 select.svg -o select_s.png
+rsvg-convert -w 2 -h 8 select.svg -o select_e.png
+rsvg-convert -w 2 -h 8 select.svg -o select_w.png
+rsvg-convert -w 2 -h 2 select.svg -o select_ne.png
+rsvg-convert -w 2 -h 2 select.svg -o select_nw.png
+rsvg-convert -w 2 -h 2 select.svg -o select_se.png
+rsvg-convert -w 2 -h 2 select.svg -o select_sw.png
 rsvg-convert -w 64 -h 64 icon.svg -o sunisupos.png
 cp sunisupos.png arch.png
 cp sunisupos.png gnu-linux.png

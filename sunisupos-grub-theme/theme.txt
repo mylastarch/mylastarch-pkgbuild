@@ -6,7 +6,6 @@ desktop-image-scale-method: "crop"
 desktop-image-h-align: "center"
 desktop-image-v-align: "center"
 desktop-color: "#17233b"
-terminal-box: "0,0,0,0"
 
 + boot_menu {
     left = 11%
