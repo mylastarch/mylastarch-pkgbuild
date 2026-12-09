@@ -19,3 +19,17 @@ cp sunisupos.png arch.png
 cp sunisupos.png gnu-linux.png
 rsvg-convert -w 1920 -h 1080 preview.svg -o preview.png
 ```
+
+## Build and repository workflow
+
+Run `./build-sunisupos-grub-theme.sh` from this directory. The script:
+
+1. refreshes the checksums and `.SRCINFO`;
+2. performs a clean package build and creates a detached signature;
+3. verifies the package signature;
+4. copies the package and signature to
+   `$HOME/MYLASTARCH/mylastarch_repo/x86_64`; and
+5. runs that repository's `update_repo.sh` script.
+
+The build stops without updating the repository if packaging or signature
+verification fails.

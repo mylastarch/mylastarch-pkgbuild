@@ -1,0 +1,12 @@
+pkgbase = mylastarch-keyring
+	pkgdesc = MyLastArch and SunisUpOS package-signing public keys
+	pkgver = 20261209
+	pkgrel = 1
+	url = https://github.com/mylastarch
+	install = mylastarch-keyring.install
+	arch = any
+	license = GPL-3.0-or-later
+	source = mylastarch.gpg
+	sha256sums = 38d6ebadfbf87ec6ce6108937ca795e162df8cf2ea228177c92c045e448bcdce
+
+pkgname = mylastarch-keyring

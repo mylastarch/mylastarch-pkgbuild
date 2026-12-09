@@ -1,21 +1,15 @@
-pkgbase=mylastarch-keyring
 pkgname=mylastarch-keyring
-destdir=/usr/share/pacman/keyrings
-pkgver=1
-pkgrel=7
-pkgdesc="mylastarch keyring"
-arch=('x86_64')
-url="https://github.com/mylastarch"
-license=('GPL3')
-source=('mylastarch-keyring.install'
-        'mylastarch.gpg')
-sha256sums=('SKIP'
-            'SKIP')        
+pkgver=20261209
+pkgrel=1
+pkgdesc='MyLastArch and SunisUpOS package-signing public keys'
+arch=('any')
+url='https://github.com/mylastarch'
+license=('GPL-3.0-or-later')
+install="${pkgname}.install"
+source=('mylastarch.gpg')
+sha256sums=('38d6ebadfbf87ec6ce6108937ca795e162df8cf2ea228177c92c045e448bcdce')
 
-install=${pkgname}.install
 package() {
-  mkdir -p ${pkgdir}/$destdir
-  cd ..
-  cp mylastarch.gpg ${pkgdir}/$destdir
-  install -dm 755 "${pkgdir}/$destdir"
+    install -Dm644 "$srcdir/mylastarch.gpg" \
+        "$pkgdir/usr/share/pacman/keyrings/mylastarch.gpg"
 }
