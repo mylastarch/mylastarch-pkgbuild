@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">
+  <image href="background.png" width="1920" height="1080"/>
+  <text x="250" y="270" fill="#fdb44b" font-family="DejaVu Sans" font-size="30">Choose an operating system</text>
+  <rect x="215" y="335" width="1080" height="66" fill="#fdb44b"/>
+  <text x="250" y="379" fill="#17233b" font-family="DejaVu Sans" font-size="29" font-weight="700">SunisUpOS, with Linux 6.18.1-arch1-1</text>
+  <text x="250" y="466" fill="#f7f4ec" font-family="DejaVu Sans" font-size="29">SunisUpOS, with Linux 6.18.1-arch1-1 (fallback initramfs)</text>
+  <text x="250" y="553" fill="#f7f4ec" font-family="DejaVu Sans" font-size="29">SunisUpOS, with Linux LTS 6.12.62-1-lts</text>
+  <text x="250" y="640" fill="#f7f4ec" font-family="DejaVu Sans" font-size="29">UEFI Firmware Settings</text>
+  <text x="755" y="875" text-anchor="middle" fill="#f7f4ec" font-family="DejaVu Sans" font-size="25">Starting the selected entry in 5 seconds</text>
+  <text x="755" y="925" text-anchor="middle" fill="#f7f4ec" font-family="DejaVu Sans" font-size="22">Use the arrow keys to choose, then press Enter</text>
+</svg>

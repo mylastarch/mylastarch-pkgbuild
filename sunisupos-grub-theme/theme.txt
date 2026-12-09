@@ -1,0 +1,52 @@
+# SunisUpOS Rising U GRUB theme
+
+title-text: ""
+desktop-image: "background.png"
+desktop-image-scale-method: "crop"
+desktop-image-h-align: "center"
+desktop-image-v-align: "center"
+desktop-color: "#17233b"
+terminal-box: "0,0,0,0"
+
++ boot_menu {
+    left = 11%
+    top = 29%
+    width = 64%
+    height = 48%
+    item_color = "#f7f4ec"
+    selected_item_color = "#17233b"
+    item_height = 42
+    item_padding = 12
+    item_spacing = 7
+    icon_width = 30
+    icon_height = 30
+    selected_item_pixmap_style = "select_*.png"
+}
+
++ label {
+    text = "Choose an operating system"
+    left = 13%
+    top = 22%
+    width = 60%
+    color = "#fdb44b"
+    align = "left"
+}
+
++ label {
+    id = "__timeout__"
+    text = "Starting the selected entry in %d seconds"
+    left = 11%
+    top = 81%
+    width = 64%
+    color = "#f7f4ec"
+    align = "center"
+}
+
++ label {
+    text = "Use the arrow keys to choose, then press Enter"
+    left = 11%
+    top = 86%
+    width = 64%
+    color = "#f7f4ec"
+    align = "center"
+}

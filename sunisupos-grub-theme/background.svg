@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#10192c"/>
+      <stop offset="0.58" stop-color="#17233b"/>
+      <stop offset="1" stop-color="#263956"/>
+    </linearGradient>
+    <linearGradient id="sun" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#e85d5d"/>
+      <stop offset="0.5" stop-color="#f47c48"/>
+      <stop offset="1" stop-color="#fdb44b"/>
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop offset="0" stop-color="#fdb44b" stop-opacity=".25"/>
+      <stop offset="1" stop-color="#fdb44b" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1920" height="1080" fill="url(#sky)"/>
+  <circle cx="1550" cy="200" r="470" fill="url(#glow)"/>
+  <path d="M1375 0h545v580c-129-41-219-117-277-229-61 108-154 188-268 229z" fill="#0f192b" opacity=".38"/>
+  <rect x="165" y="205" width="1190" height="700" rx="30" fill="#0b1221" opacity=".58" stroke="#f7f4ec" stroke-opacity=".10" stroke-width="2"/>
+  <g transform="translate(1355 92)">
+    <path d="M0 88C0 39 40 0 89 0h102c49 0 89 39 89 88v54c0 85-55 143-140 143S0 227 0 142z" fill="none" stroke="url(#sun)" stroke-width="31" stroke-linecap="round"/>
+    <path d="M140 285v-160" stroke="url(#sun)" stroke-width="31" stroke-linecap="round"/>
+    <path d="M81 73l59-59 59 59" fill="none" stroke="#fdb44b" stroke-width="25" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <text x="1345" y="470" fill="#f7f4ec" font-family="DejaVu Sans, sans-serif" font-size="50" font-weight="700">SunisUpOS</text>
+  <text x="1348" y="505" fill="#fdb44b" font-family="DejaVu Sans, sans-serif" font-size="15" letter-spacing="3">RISE • CREATE • EXPLORE</text>
+  <path d="M1350 560h280" stroke="url(#sun)" stroke-width="6" stroke-linecap="round"/>
+</svg>

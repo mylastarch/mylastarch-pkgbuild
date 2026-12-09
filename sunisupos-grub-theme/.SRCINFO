@@ -1,0 +1,26 @@
+pkgbase = sunisupos-grub-theme
+	pkgdesc = SunisUpOS Rising U theme for GRUB
+	pkgver = 1.0.0
+	pkgrel = 1
+	url = https://github.com/mylastarch
+	arch = any
+	license = GPL-3.0-or-later
+	provides = mylastarch-viper-grub-theme
+	conflicts = mylastarch-viper-grub-theme
+	replaces = mylastarch-viper-grub-theme
+	source = theme.txt
+	source = background.png
+	source = select_c.png
+	source = sunisupos.png
+	source = arch.png
+	source = gnu-linux.png
+	source = LICENSE
+	sha256sums = 06fa6ad072f14431b9f57a4370d3985b359a395c10f36ba7a66a21f7491107ae
+	sha256sums = 91f8354d3c17f5ecd56f5de40820ef9e50910c405d6f1028c0d90b01e2f44658
+	sha256sums = 06d77fdc6de45bea2c346444fc12b2b9dbab1f05fb4a83ee9eeb511d4952b4d4
+	sha256sums = c270c6a6b95b0ac39a95f2c56cad70f70dd3a17afdfc78bdf3a600b5c34b819d
+	sha256sums = c270c6a6b95b0ac39a95f2c56cad70f70dd3a17afdfc78bdf3a600b5c34b819d
+	sha256sums = c270c6a6b95b0ac39a95f2c56cad70f70dd3a17afdfc78bdf3a600b5c34b819d
+	sha256sums = 0d1e35139083c4cef7d914f5567a25c0b56b9308b1dd209311570524a93629f1
+
+pkgname = sunisupos-grub-theme
