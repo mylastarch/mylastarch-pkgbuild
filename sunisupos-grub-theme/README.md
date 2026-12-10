@@ -4,9 +4,10 @@ This package contains the Rising U boot-menu theme for SunisUpOS. It installs
 the theme in both `/usr/share/grub/themes/sunisupos` and
 `/boot/grub/themes/sunisupos` so it remains available early in the boot process.
 
-The package does not modify `/etc/default/grub` or regenerate `grub.cfg`.
-SunisUpOS system configuration will perform that migration separately after the
-theme has been reviewed and approved.
+When replacing the retired MyLastArch Viper theme, the package migrates the
+existing `/etc/default/grub` theme path, sets `GRUB_DISABLE_BOOTNEXT=true`, and
+regenerates an existing `grub.cfg`. It preserves the original defaults in a
+`.pre-sunisupos` backup before making changes.
 
 The editable artwork is retained as SVG. The PNG files consumed by GRUB can be
 regenerated with:

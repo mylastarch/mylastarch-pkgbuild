@@ -1,19 +1,37 @@
-_migrate_legacy_theme_path() {
+_migrate_grub_defaults() {
     local grub_default='/etc/default/grub'
     local legacy_theme='/boot/grub/themes/viper/theme.txt'
     local sunisupos_theme='/boot/grub/themes/sunisupos/theme.txt'
+    local changed=false
 
     [[ -f $grub_default ]] || return 0
-    grep -Fxq "GRUB_THEME=$legacy_theme" "$grub_default" || return 0
 
-    if [[ ! -e ${grub_default}.pre-sunisupos-theme ]]; then
+    if grep -Fxq "GRUB_THEME=$legacy_theme" "$grub_default" ||
+        ! grep -Fxq 'GRUB_DISABLE_BOOTNEXT=true' "$grub_default"; then
+        changed=true
+    fi
+
+    $changed || return 0
+
+    if [[ ! -e ${grub_default}.pre-sunisupos ]]; then
+        cp -a "$grub_default" "${grub_default}.pre-sunisupos"
+    elif [[ ! -e ${grub_default}.pre-sunisupos-theme ]]; then
         cp -a "$grub_default" "${grub_default}.pre-sunisupos-theme"
     fi
 
-    sed -i "s|^GRUB_THEME=${legacy_theme}$|GRUB_THEME=${sunisupos_theme}|" \
-        "$grub_default"
+    if grep -Fxq "GRUB_THEME=$legacy_theme" "$grub_default"; then
+        sed -i "s|^GRUB_THEME=${legacy_theme}$|GRUB_THEME=${sunisupos_theme}|" \
+            "$grub_default"
+        echo 'Updated GRUB_THEME from the retired Viper theme to SunisUpOS.'
+    fi
 
-    echo 'Updated GRUB_THEME from the retired Viper theme to SunisUpOS.'
+    if grep -q '^GRUB_DISABLE_BOOTNEXT=' "$grub_default"; then
+        sed -i 's|^GRUB_DISABLE_BOOTNEXT=.*|GRUB_DISABLE_BOOTNEXT=true|' \
+            "$grub_default"
+    else
+        printf '\nGRUB_DISABLE_BOOTNEXT=true\n' >> "$grub_default"
+    fi
+    echo 'Disabled firmware BootNext entries in the GRUB menu.'
 
     if [[ -x /usr/bin/grub-mkconfig && -f /boot/grub/grub.cfg ]]; then
         grub-mkconfig -o /boot/grub/grub.cfg
@@ -23,9 +41,9 @@ _migrate_legacy_theme_path() {
 }
 
 post_install() {
-    _migrate_legacy_theme_path
+    _migrate_grub_defaults
 }
 
 post_upgrade() {
-    _migrate_legacy_theme_path
+    _migrate_grub_defaults
 }
