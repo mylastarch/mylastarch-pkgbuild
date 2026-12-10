@@ -1,0 +1,31 @@
+_migrate_legacy_theme_path() {
+    local grub_default='/etc/default/grub'
+    local legacy_theme='/boot/grub/themes/viper/theme.txt'
+    local sunisupos_theme='/boot/grub/themes/sunisupos/theme.txt'
+
+    [[ -f $grub_default ]] || return 0
+    grep -Fxq "GRUB_THEME=$legacy_theme" "$grub_default" || return 0
+
+    if [[ ! -e ${grub_default}.pre-sunisupos-theme ]]; then
+        cp -a "$grub_default" "${grub_default}.pre-sunisupos-theme"
+    fi
+
+    sed -i "s|^GRUB_THEME=${legacy_theme}$|GRUB_THEME=${sunisupos_theme}|" \
+        "$grub_default"
+
+    echo 'Updated GRUB_THEME from the retired Viper theme to SunisUpOS.'
+
+    if [[ -x /usr/bin/grub-mkconfig && -f /boot/grub/grub.cfg ]]; then
+        grub-mkconfig -o /boot/grub/grub.cfg
+    else
+        echo 'Run grub-mkconfig after GRUB is installed to activate the theme.'
+    fi
+}
+
+post_install() {
+    _migrate_legacy_theme_path
+}
+
+post_upgrade() {
+    _migrate_legacy_theme_path
+}

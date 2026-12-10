@@ -1,6 +1,6 @@
 pkgname=sunisupos-grub-theme
 pkgver=1.0.0
-pkgrel=2
+pkgrel=3
 pkgdesc='SunisUpOS Rising U theme for GRUB'
 arch=('any')
 url='https://github.com/mylastarch'
@@ -8,6 +8,7 @@ license=('GPL-3.0-or-later')
 provides=('mylastarch-viper-grub-theme')
 conflicts=('mylastarch-viper-grub-theme')
 replaces=('mylastarch-viper-grub-theme')
+install='sunisupos-grub-theme.install'
 source=('theme.txt'
         'background.png'
         'select_c.png'
