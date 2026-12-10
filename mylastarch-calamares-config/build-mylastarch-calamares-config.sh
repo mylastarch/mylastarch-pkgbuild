@@ -1,6 +1,7 @@
 #!/bin/bash
 
 destination1=$HOME"/MYLASTARCH/mylastarch_repo/x86_64/"
+signing_key="8AAE0E318E1D0CC67E0701D61586944F88E28C65"
 
 destiny=$destination1
 
@@ -15,7 +16,7 @@ tput sgr0
 
 updpkgsums
 
-makepkg --sign
+makepkg --sign --key "$signing_key"
 
 echo "Moving created files to " $destiny
 echo "#############################################################################################"
