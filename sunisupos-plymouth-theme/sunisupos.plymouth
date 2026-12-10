@@ -1,0 +1,9 @@
+[Plymouth Theme]
+Name=SunisUpOS
+Description=SunisUpOS Rising U startup theme
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/sunisupos
+ScriptFile=/usr/share/plymouth/themes/sunisupos/sunisupos.script
+ConsoleLogBackgroundColor=0x17233B

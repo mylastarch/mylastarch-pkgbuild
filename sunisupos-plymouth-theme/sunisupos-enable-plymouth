@@ -1,0 +1,138 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+MKINITCPIO_CONF=${MKINITCPIO_CONF:-/etc/mkinitcpio.conf}
+GRUB_DEFAULTS=${GRUB_DEFAULTS:-/etc/default/grub}
+PLYMOUTH_THEME=${PLYMOUTH_THEME:-sunisupos}
+REBUILD=true
+
+if [[ ${1:-} == --no-rebuild ]]; then
+    REBUILD=false
+elif [[ $# -gt 0 ]]; then
+    printf 'Usage: %s [--no-rebuild]\n' "${0##*/}" >&2
+    exit 2
+fi
+
+if (( EUID != 0 )); then
+    printf '%s must be run as root.\n' "${0##*/}" >&2
+    exit 1
+fi
+
+replace_first_matching_line() {
+    local file=$1
+    local prefix=$2
+    local replacement=$3
+    local temporary
+    temporary=$(mktemp "${file}.XXXXXX")
+    awk -v prefix="$prefix" -v replacement="$replacement" '
+        index($0, prefix) == 1 && !done { print replacement; done=1; next }
+        { print }
+    ' "$file" > "$temporary"
+    chmod --reference="$file" "$temporary"
+    chown --reference="$file" "$temporary"
+    mv -f "$temporary" "$file"
+}
+
+configure_mkinitcpio() {
+    local hook_line hook_body hook
+    local -a hooks=() updated=()
+    local inserted=false
+
+    [[ -f $MKINITCPIO_CONF ]] || {
+        printf 'Skipping mkinitcpio configuration; %s was not found.\n' "$MKINITCPIO_CONF"
+        return 1
+    }
+
+    hook_line=$(grep -m1 '^HOOKS=(' "$MKINITCPIO_CONF" || true)
+    [[ -n $hook_line ]] || {
+        printf 'Skipping mkinitcpio configuration; no active HOOKS array was found.\n'
+        return 1
+    }
+
+    hook_body=${hook_line#HOOKS=(}
+    hook_body=${hook_body%)}
+    read -r -a hooks <<< "$hook_body"
+
+    if [[ " ${hooks[*]} " == *' archiso '* ]]; then
+        printf 'ArchISO initramfs detected; leaving its live-media hook chain unchanged.\n'
+        return 2
+    fi
+
+    if [[ " ${hooks[*]} " == *' plymouth '* ]]; then
+        return 0
+    fi
+
+    for hook in "${hooks[@]}"; do
+        updated+=("$hook")
+        if [[ $inserted == false && $hook == systemd ]]; then
+            updated+=(plymouth)
+            inserted=true
+        fi
+    done
+
+    if [[ $inserted == false ]]; then
+        updated=()
+        for hook in "${hooks[@]}"; do
+            updated+=("$hook")
+            if [[ $inserted == false && $hook == udev ]]; then
+                updated+=(plymouth)
+                inserted=true
+            fi
+        done
+    fi
+
+    if [[ $inserted == false ]]; then
+        printf 'Could not find systemd or udev in mkinitcpio HOOKS; no change made.\n' >&2
+        return 1
+    fi
+
+    cp -an "$MKINITCPIO_CONF" "${MKINITCPIO_CONF}.pre-sunisupos-plymouth"
+    replace_first_matching_line "$MKINITCPIO_CONF" 'HOOKS=(' "HOOKS=(${updated[*]})"
+    printf 'Added Plymouth to the installed system initramfs hooks.\n'
+}
+
+configure_grub() {
+    local line value
+    [[ -f $GRUB_DEFAULTS ]] || return 0
+
+    line=$(grep -m1 '^GRUB_CMDLINE_LINUX_DEFAULT=' "$GRUB_DEFAULTS" || true)
+    [[ -n $line ]] || return 0
+    value=${line#*=}
+    value=${value#\"}
+    value=${value%\"}
+
+    if [[ " $value " != *' splash '* ]]; then
+        value="${value:+$value }splash"
+        cp -an "$GRUB_DEFAULTS" "${GRUB_DEFAULTS}.pre-sunisupos-plymouth"
+        replace_first_matching_line "$GRUB_DEFAULTS" \
+            'GRUB_CMDLINE_LINUX_DEFAULT=' \
+            "GRUB_CMDLINE_LINUX_DEFAULT=\"$value\""
+        printf 'Added splash to the GRUB default kernel command line.\n'
+    fi
+}
+
+command -v plymouth-set-default-theme >/dev/null || {
+    printf 'plymouth-set-default-theme is not installed.\n' >&2
+    exit 1
+}
+
+plymouth-set-default-theme "$PLYMOUTH_THEME"
+printf 'Selected the %s Plymouth theme.\n' "$PLYMOUTH_THEME"
+
+mkinitcpio_status=0
+configure_mkinitcpio || mkinitcpio_status=$?
+
+if (( mkinitcpio_status == 2 )); then
+    exit 0
+fi
+
+configure_grub
+
+if [[ $REBUILD == true ]]; then
+    if command -v mkinitcpio >/dev/null; then
+        mkinitcpio -P
+    fi
+    if command -v grub-mkconfig >/dev/null && [[ -f /boot/grub/grub.cfg ]]; then
+        grub-mkconfig -o /boot/grub/grub.cfg
+    fi
+fi

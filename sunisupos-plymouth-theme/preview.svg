@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#1D2B49"/>
+      <stop offset="1" stop-color="#10192B"/>
+    </linearGradient>
+    <radialGradient id="halo">
+      <stop stop-color="#FDB44B" stop-opacity=".22"/>
+      <stop offset="1" stop-color="#17233B" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="sunrise" x1="0" x2="1">
+      <stop stop-color="#FDB44B"/>
+      <stop offset=".55" stop-color="#F47C48"/>
+      <stop offset="1" stop-color="#E85D5D"/>
+    </linearGradient>
+  </defs>
+  <rect width="1920" height="1080" fill="url(#bg)"/>
+  <circle cx="960" cy="430" r="260" fill="url(#halo)"/>
+  <g transform="translate(800 230) scale(.625)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M118 82v204c0 102 55 154 138 154s138-52 138-154V82" stroke="#F7F4EC" stroke-width="48"/>
+    <path d="M177 286a79 79 0 0 1 158 0" fill="#FDB44B" stroke="none"/>
+    <path d="M164 287h184" stroke="#F7F4EC" stroke-width="22"/>
+    <path d="M256 153v-38M204 178l-27-27M308 178l27-27" stroke="#F47C48" stroke-width="20"/>
+    <path d="M190 326h132" stroke="#E85D5D" stroke-width="18"/>
+  </g>
+  <g font-family="Noto Sans, DejaVu Sans, sans-serif" font-weight="700" letter-spacing="-4">
+    <text x="618" y="690" font-size="112" fill="#F7F4EC">Sunis</text>
+    <text x="895" y="690" font-size="112" fill="#F47C48">Up</text>
+    <text x="1053" y="690" font-size="112" fill="#F7F4EC">OS</text>
+  </g>
+  <rect x="750" y="786" width="420" height="10" rx="5" fill="#F7F4EC" opacity=".22"/>
+  <rect x="752" y="788" width="252" height="6" rx="3" fill="url(#sunrise)"/>
+  <text x="960" y="865" text-anchor="middle" font-family="Noto Sans, DejaVu Sans, sans-serif"
+        font-size="24" fill="#F7F4EC" opacity=".7">Starting your system…</text>
+</svg>

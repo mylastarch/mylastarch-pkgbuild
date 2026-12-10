@@ -1,0 +1,206 @@
+# SunisUpOS Rising U Plymouth theme
+
+Window.SetBackgroundTopColor(0.114, 0.169, 0.286);
+Window.SetBackgroundBottomColor(0.063, 0.098, 0.169);
+
+status = "normal";
+animation.angle = 0;
+
+glow.image = Image("glow.png");
+glow.sprite = Sprite(glow.image);
+glow.sprite.SetZ(-10);
+
+symbol.image = Image("symbol.png");
+symbol.sprite = Sprite(symbol.image);
+symbol.sprite.SetZ(10);
+
+wordmark.image = Image("wordmark.png");
+wordmark.sprite = Sprite(wordmark.image);
+wordmark.sprite.SetZ(10);
+
+starting.image = Image.Text("Starting your system…", 0.969, 0.957, 0.925);
+starting.sprite = Sprite(starting.image);
+starting.sprite.SetOpacity(0.72);
+starting.sprite.SetZ(10);
+
+progress_box.image = Image("progress-box.png");
+progress_box.sprite = Sprite(progress_box.image);
+progress_box.sprite.SetZ(10);
+
+progress_bar.original_image = Image("progress-bar.png");
+progress_bar.sprite = Sprite();
+progress_bar.sprite.SetZ(11);
+
+fun position_normal_elements()
+  {
+    center_x = Window.GetX() + Window.GetWidth() / 2;
+    center_y = Window.GetY() + Window.GetHeight() / 2;
+
+    glow.sprite.SetPosition(center_x - glow.image.GetWidth() / 2,
+                            center_y - 330, -10);
+    symbol.sprite.SetPosition(center_x - symbol.image.GetWidth() / 2,
+                              center_y - 250, 10);
+    wordmark.sprite.SetPosition(center_x - wordmark.image.GetWidth() / 2,
+                                center_y + 35, 10);
+    progress_box.sprite.SetPosition(center_x - progress_box.image.GetWidth() / 2,
+                                    center_y + 245, 10);
+    progress_bar.x = center_x - progress_bar.original_image.GetWidth() / 2;
+    progress_bar.y = center_y + 247;
+    progress_bar.sprite.SetPosition(progress_bar.x, progress_bar.y, 11);
+    starting.sprite.SetPosition(center_x - starting.image.GetWidth() / 2,
+                                center_y + 305, 10);
+  }
+
+position_normal_elements();
+
+fun set_normal_opacity(opacity)
+  {
+    glow.sprite.SetOpacity(opacity);
+    symbol.sprite.SetOpacity(opacity);
+    wordmark.sprite.SetOpacity(opacity);
+    progress_box.sprite.SetOpacity(opacity);
+    progress_bar.sprite.SetOpacity(opacity);
+    starting.sprite.SetOpacity(opacity * 0.72);
+  }
+
+fun refresh_callback()
+  {
+    position_normal_elements();
+    if (status == "normal")
+      {
+        animation.angle += 0.025;
+        glow_opacity = 0.58 + ((Math.Cos(animation.angle) + 1) * 0.14);
+        glow.sprite.SetOpacity(glow_opacity);
+      }
+  }
+
+Plymouth.SetRefreshFunction(refresh_callback);
+
+fun progress_callback(duration, progress)
+  {
+    width = Math.Int(progress_bar.original_image.GetWidth() * progress);
+    if (width < 1)
+      width = 1;
+    progress_bar.image = progress_bar.original_image.Scale(
+        width, progress_bar.original_image.GetHeight());
+    progress_bar.sprite.SetImage(progress_bar.image);
+  }
+
+Plymouth.SetBootProgressFunction(progress_callback);
+
+# Password dialogue used for encrypted disks and other early-boot prompts.
+fun dialog_setup()
+  {
+    dialog.box_image = Image("dialog-box.png");
+    dialog.box_sprite = Sprite(dialog.box_image);
+    dialog.entry_image = Image("entry.png");
+    dialog.entry_sprite = Sprite(dialog.entry_image);
+    dialog.lock_image = Image("lock.png");
+    dialog.lock_sprite = Sprite(dialog.lock_image);
+    dialog.bullet_image = Image("bullet.png");
+    dialog.prompt_sprite = Sprite();
+
+    dialog.box_sprite.SetZ(1000);
+    dialog.entry_sprite.SetZ(1001);
+    dialog.lock_sprite.SetZ(1002);
+    dialog.prompt_sprite.SetZ(1002);
+  }
+
+fun position_dialog()
+  {
+    center_x = Window.GetX() + Window.GetWidth() / 2;
+    center_y = Window.GetY() + Window.GetHeight() / 2;
+    dialog.box_x = center_x - dialog.box_image.GetWidth() / 2;
+    dialog.box_y = center_y - dialog.box_image.GetHeight() / 2;
+    dialog.entry_x = center_x - dialog.entry_image.GetWidth() / 2 + 32;
+    dialog.entry_y = center_y + 24;
+
+    dialog.box_sprite.SetPosition(dialog.box_x, dialog.box_y, 1000);
+    dialog.lock_sprite.SetPosition(dialog.box_x + 34, dialog.entry_y, 1002);
+    dialog.entry_sprite.SetPosition(dialog.entry_x, dialog.entry_y, 1001);
+    dialog.prompt_sprite.SetPosition(center_x - dialog.prompt_image.GetWidth() / 2,
+                                     center_y - 52, 1002);
+  }
+
+fun dialog_opacity(opacity)
+  {
+    if (!dialog)
+      return;
+    dialog.box_sprite.SetOpacity(opacity);
+    dialog.entry_sprite.SetOpacity(opacity);
+    dialog.lock_sprite.SetOpacity(opacity);
+    dialog.prompt_sprite.SetOpacity(opacity);
+    for (index = 0; dialog.bullet[index]; index++)
+      dialog.bullet[index].sprite.SetOpacity(opacity);
+  }
+
+fun display_password_callback(prompt, bullets)
+  {
+    status = "password";
+    set_normal_opacity(0.20);
+    if (!dialog)
+      dialog_setup();
+
+    if (!prompt)
+      prompt = "Enter password to unlock the system";
+    dialog.prompt_image = Image.Text(prompt, 0.969, 0.957, 0.925);
+    dialog.prompt_sprite.SetImage(dialog.prompt_image);
+    position_dialog();
+    dialog_opacity(1);
+
+    for (index = 0; dialog.bullet[index] || index < bullets; index++)
+      {
+        if (!dialog.bullet[index])
+          {
+            dialog.bullet[index].sprite = Sprite(dialog.bullet_image);
+            dialog.bullet[index].sprite.SetZ(1003);
+          }
+        dialog.bullet[index].sprite.SetPosition(
+            dialog.entry_x + 18 + index * dialog.bullet_image.GetWidth(),
+            dialog.entry_y + dialog.entry_image.GetHeight() / 2 -
+                dialog.bullet_image.GetHeight() / 2,
+            1003);
+        if (index < bullets)
+          dialog.bullet[index].sprite.SetOpacity(1);
+        else
+          dialog.bullet[index].sprite.SetOpacity(0);
+      }
+  }
+
+fun display_normal_callback()
+  {
+    status = "normal";
+    dialog_opacity(0);
+    set_normal_opacity(1);
+  }
+
+Plymouth.SetDisplayPasswordFunction(display_password_callback);
+Plymouth.SetDisplayNormalFunction(display_normal_callback);
+
+message.sprite = Sprite();
+message.sprite.SetZ(2000);
+
+fun display_message_callback(text)
+  {
+    message.image = Image.Text(text, 0.969, 0.957, 0.925);
+    message.sprite.SetImage(message.image);
+    message.sprite.SetPosition(
+        Window.GetX() + Window.GetWidth() / 2 - message.image.GetWidth() / 2,
+        Window.GetY() + Window.GetHeight() - 70,
+        2000);
+  }
+
+fun hide_message_callback(text)
+  {
+    message.sprite.SetOpacity(0);
+  }
+
+Plymouth.SetDisplayMessageFunction(display_message_callback);
+Plymouth.SetHideMessageFunction(hide_message_callback);
+
+fun quit_callback()
+  {
+    set_normal_opacity(1);
+  }
+
+Plymouth.SetQuitFunction(quit_callback);
