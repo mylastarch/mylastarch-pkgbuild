@@ -1,0 +1,76 @@
+# Maintainer: SunisUpOS Project <mylastarch@dccathome.com>
+pkgname=sunisupos-migration
+pkgver=0.1.0
+pkgrel=1
+pkgdesc='Guided migration from MYLASTARCH or a converted Arch KDE system to SunisUpOS'
+arch=('any')
+url='https://github.com/mylastarch/mylastarch-1.0'
+license=('GPL-3.0-or-later')
+depends=('bash' 'coreutils' 'grep' 'sed' 'kconfig')
+optdepends=(
+  'mylastarch-hwtool: transitional hardware profile command backend'
+  'sunisupos-grub-theme: SunisUpOS GRUB artwork for systems using GRUB'
+  'sunisupos-plymouth-theme: SunisUpOS graphical boot artwork'
+)
+source=('sunisupos-source::git+https://github.com/mylastarch/mylastarch-1.0.git#commit=66ed5b7')
+b2sums=('SKIP')
+
+package() {
+  local source_root="$srcdir/sunisupos-source"
+  local payload="$pkgdir/usr/share/sunisupos-migration/airootfs"
+  local relative
+
+  install -Dm755 \
+    "$source_root/tools/migrate-to-sunisupos/sunisupos-migrate" \
+    "$pkgdir/usr/bin/sunisupos-migrate"
+  install -Dm644 \
+    "$source_root/tools/migrate-to-sunisupos/README.md" \
+    "$pkgdir/usr/share/doc/$pkgname/README.md"
+
+  for relative in \
+    etc/os-release \
+    etc/sunisupos-release \
+    etc/skel/.config/ksplashrc \
+    etc/skel/.config/kscreenlockerrc \
+    etc/skel/.config/autostart/sunisupos-welcome.desktop \
+    etc/pacman.d/hooks/95-sunisupos-grub-kernel-titles.hook \
+    etc/pacman.d/hooks/96-sunisupos-arch-update-safety.hook \
+    etc/pacman.d/hooks/97-sunisupos-refresh-grub.hook \
+    etc/plasmalogin.conf.d/10-sunisupos-wallpaper.conf \
+    etc/systemd/system/plasmalogin.service.d/sunisupos-wallpaper.conf \
+    etc/systemd/system/plm-wallpaper-sync.service \
+    etc/systemd/system/sunisupos-arch-update-safety.service \
+    usr/local/libexec/plm-wallpaper-sync \
+    usr/share/icons/hicolor/scalable/apps/sunisupos.svg \
+    usr/share/doc/sunisupos/welcome.html \
+    var/lib/plasmalogin/wallpapers/sunisupos.jpg; do
+    install -Dm644 "$source_root/archiso/airootfs/$relative" "$payload/$relative"
+  done
+
+  for relative in \
+    usr/local/bin/sunisupos-welcome \
+    usr/local/bin/mylastarch-welcome \
+    usr/local/bin/sunisupos-dolphin-action \
+    usr/local/bin/mylastarch-dolphin-action \
+    usr/local/bin/sunisupos-hwtool \
+    usr/local/sbin/sunisupos-grub-kernel-titles \
+    usr/local/sbin/sunisupos-refresh-grub \
+    usr/local/sbin/sunisupos-arch-update-safety \
+    usr/local/sbin/mylastarch-grub-kernel-titles \
+    usr/local/sbin/mylastarch-refresh-grub \
+    usr/local/sbin/mylastarch-arch-update-safety \
+    usr/share/kio/servicemenus/mylastarch-actions.desktop \
+    usr/share/kio/servicemenus/mylastarch-convert-image.desktop \
+    usr/share/kio/servicemenus/mylastarch-hidden-files.desktop; do
+    install -Dm755 "$source_root/archiso/airootfs/$relative" "$payload/$relative"
+  done
+
+  install -d "$payload/etc/skel/.local/share/plasma/look-and-feel"
+  cp -a \
+    "$source_root/archiso/airootfs/etc/skel/.local/share/plasma/look-and-feel/sunisupos" \
+    "$payload/etc/skel/.local/share/plasma/look-and-feel/"
+
+  install -d "$payload/usr/share/wallpapers"
+  cp -a "$source_root/archiso/airootfs/usr/share/wallpapers/SunisUpOS" \
+    "$payload/usr/share/wallpapers/"
+}

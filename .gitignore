@@ -2,6 +2,7 @@
 **/pkg/
 **/src/
 mylastarch-calamares-config/mylastarch-calamares-config/
+sunisupos-migration/sunisupos-source/
 
 # Built packages, signatures, and downloaded source archives
 *.pkg.tar.*
