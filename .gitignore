@@ -1,6 +1,7 @@
 # makepkg working directories
 **/pkg/
 **/src/
+mylastarch-calamares-config/mylastarch-calamares-config/
 
 # Built packages, signatures, and downloaded source archives
 *.pkg.tar.*
