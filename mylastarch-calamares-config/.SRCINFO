@@ -1,0 +1,15 @@
+pkgbase = mylastarch-calamares-config
+	pkgdesc = Calamares configuration for SunisUpOS
+	pkgver = 2026.11.01
+	pkgrel = 4
+	url = https://github.com/mylastarch
+	arch = x86_64
+	license = GPL3
+	makedepends = git
+	provides = mylastarch-calamares-config
+	options = !strip
+	options = !emptydirs
+	source = mylastarch-calamares-config::git+https://github.com/mylastarch/mylastarch-calamares-config
+	sha256sums = SKIP
+
+pkgname = mylastarch-calamares-config
