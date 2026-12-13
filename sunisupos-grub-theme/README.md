@@ -5,6 +5,8 @@ the theme in both `/usr/share/grub/themes/sunisupos` and
 `/boot/grub/themes/sunisupos` so it remains available early in the boot process.
 The branding is centered in the open area between the boot-menu panel and the
 right edge of a 16:9 display.
+The background uses proportional `fitwidth` scaling so narrower firmware video
+modes retain the complete composition instead of cropping the right-side mark.
 
 When replacing the retired MyLastArch Viper theme, the package migrates the
 existing `/etc/default/grub` theme path, sets `GRUB_DISABLE_BOOTNEXT=true`, and
