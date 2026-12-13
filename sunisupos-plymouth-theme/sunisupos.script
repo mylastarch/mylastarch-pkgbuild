@@ -10,9 +10,17 @@ glow.image = Image("glow.png");
 glow.sprite = Sprite(glow.image);
 glow.sprite.SetZ(-10);
 
-symbol.image = Image("symbol.png");
-symbol.sprite = Sprite(symbol.image);
-symbol.sprite.SetZ(10);
+symbol.shell_image = Image("symbol-shell.png");
+symbol.shell_sprite = Sprite(symbol.shell_image);
+symbol.shell_sprite.SetZ(10);
+
+symbol.sun_image = Image("symbol-sun.png");
+symbol.sun_sprite = Sprite(symbol.sun_image);
+symbol.sun_sprite.SetZ(9);
+
+symbol.rays_image = Image("symbol-rays.png");
+symbol.rays_sprite = Sprite(symbol.rays_image);
+symbol.rays_sprite.SetZ(11);
 
 wordmark.image = Image("wordmark.png");
 wordmark.sprite = Sprite(wordmark.image);
@@ -38,8 +46,11 @@ fun position_normal_elements()
 
     glow.sprite.SetPosition(center_x - glow.image.GetWidth() / 2,
                             center_y - 330, -10);
-    symbol.sprite.SetPosition(center_x - symbol.image.GetWidth() / 2,
-                              center_y - 250, 10);
+    symbol.x = center_x - symbol.shell_image.GetWidth() / 2;
+    symbol.y = center_y - 250;
+    symbol.shell_sprite.SetPosition(symbol.x, symbol.y, 10);
+    symbol.sun_sprite.SetPosition(symbol.x, symbol.y, 9);
+    symbol.rays_sprite.SetPosition(symbol.x, symbol.y, 11);
     wordmark.sprite.SetPosition(center_x - wordmark.image.GetWidth() / 2,
                                 center_y + 35, 10);
     progress_box.sprite.SetPosition(center_x - progress_box.image.GetWidth() / 2,
@@ -56,7 +67,9 @@ position_normal_elements();
 fun set_normal_opacity(opacity)
   {
     glow.sprite.SetOpacity(opacity);
-    symbol.sprite.SetOpacity(opacity);
+    symbol.shell_sprite.SetOpacity(opacity);
+    symbol.sun_sprite.SetOpacity(opacity);
+    symbol.rays_sprite.SetOpacity(opacity);
     wordmark.sprite.SetOpacity(opacity);
     progress_box.sprite.SetOpacity(opacity);
     progress_bar.sprite.SetOpacity(opacity);
@@ -71,6 +84,10 @@ fun refresh_callback()
         animation.angle += 0.025;
         glow_opacity = 0.58 + ((Math.Cos(animation.angle) + 1) * 0.14);
         glow.sprite.SetOpacity(glow_opacity);
+        rise = (Math.Cos(animation.angle) + 1) * 5;
+        symbol.sun_sprite.SetPosition(symbol.x, symbol.y - rise, 9);
+        ray_opacity = 0.55 + ((Math.Cos(animation.angle) + 1) * 0.225);
+        symbol.rays_sprite.SetOpacity(ray_opacity);
       }
   }
 

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <title>Animated SunisUpOS sun rays</title>
+  <path d="M256 153v-38M204 178l-27-27M308 178l27-27"
+        fill="none" stroke="#F47C48" stroke-width="20"
+        stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

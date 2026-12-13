@@ -1,6 +1,6 @@
 pkgname=sunisupos-grub-theme
 pkgver=1.0.0
-pkgrel=3
+pkgrel=4
 pkgdesc='SunisUpOS Rising U theme for GRUB'
 arch=('any')
 url='https://github.com/mylastarch'
@@ -25,7 +25,7 @@ source=('theme.txt'
         'gnu-linux.png'
         'LICENSE')
 sha256sums=('73dc1e2e00fca1d2bb5670fb35ab8be6cc678590b8b89463948e3622d6b9fb41'
-            '91f8354d3c17f5ecd56f5de40820ef9e50910c405d6f1028c0d90b01e2f44658'
+            '42a7e4e5307505c5f3198c0274c98daa06653342be4f3ae3ed04eccd75779445'
             '03abb7b93f9c10a2f503c128d22cdf10c8e1adfb606b1cc674d1a1ac420709e1'
             'f503b713068be16927cad5529443a208c0e1bc6cb041dd178b85753ec754de24'
             'f503b713068be16927cad5529443a208c0e1bc6cb041dd178b85753ec754de24'

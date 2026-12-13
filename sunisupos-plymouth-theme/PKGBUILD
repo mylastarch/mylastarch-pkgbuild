@@ -1,7 +1,7 @@
 # Maintainer: SunisUpOS Project <mylastarch@dccathome.com>
 pkgname=sunisupos-plymouth-theme
 pkgver=1.0.0
-pkgrel=1
+pkgrel=2
 pkgdesc='SunisUpOS Rising U startup theme for Plymouth'
 arch=('any')
 url='https://github.com/mylastarch'
@@ -13,6 +13,9 @@ source=('sunisupos.plymouth'
         'sunisupos.script'
         'sunisupos-enable-plymouth'
         'symbol.png'
+        'symbol-shell.png'
+        'symbol-sun.png'
+        'symbol-rays.png'
         'wordmark.png'
         'glow.png'
         'progress-box.png'
@@ -22,6 +25,9 @@ source=('sunisupos.plymouth'
         'bullet.png'
         'lock.png'
         'symbol-light.svg'
+        'symbol-shell.svg'
+        'symbol-sun.svg'
+        'symbol-rays.svg'
         'wordmark-light.svg'
         'glow.svg'
         'progress-box.svg'
@@ -35,9 +41,12 @@ source=('sunisupos.plymouth'
         'README.md'
         'LICENSE')
 sha256sums=('cdcc7c74baada5c4e84aa55c2867e535a30f458f66eb2cbb7dacf8e2a2bde246'
-            '07d4477ed7902224dda1c749ef6a58727de6252137c82a89e678b7f3bdce70ad'
+            '5d964e8c42547f7308b250c943ba5f1c42294b0d27911ad0da308a5fc0b15027'
             'dedb957edbcc8384bc273d75b8ed6630a1cfa800dac37879f5f75b756277aba3'
             '9764e94bc0b1983c391532baafdf165b50956ea5ba9cee5ee556c7733bc1b8b3'
+            '78eef3b6ce5d0f8807ceffa816d2907afbe0488529659df52df45baf5e21501e'
+            '6e0d854d2becd4d5eac93fda7157239b98e8f4e1b4a4b889b3c895b4ac717bf7'
+            '047d308b1923bb3a59080bdd6bff0881931a014477261954d09b2668df455e43'
             '8528c8414b100d3ffe7695497fb09ef89cb7537bc5c430636d06c864646a5c27'
             '941e44b50869819f076600bbc990995acde13480fc7f09d53c15e02c270cb829'
             '67d3adf036462be201e713e94984eefff90d2a5ddf8dd86c50d2829e5acb8c0c'
@@ -47,6 +56,9 @@ sha256sums=('cdcc7c74baada5c4e84aa55c2867e535a30f458f66eb2cbb7dacf8e2a2bde246'
             '6c9073d862dae83eca372550bee57c73f68087287f15c6c1b938c7f5a4e636be'
             'f9e34a33425f32c12b0fcd57250bfa144969c8aad4cf2adf835b84dbe0be7d69'
             '90df0fbeeea636bdc6add6d4ce91db334d5f509c15015750260564b3fa574706'
+            'd3dd8f0346dec4b865387d84b4ccf5d0c25bb89db484af3b01ee4f0d80f95a54'
+            '0aad8dedfaee494c00ce8ce52adda8d4147c453c00fb2cab1b2e0f05c344e5e6'
+            '49149390c0d7bdaeb2d93ae2408eb282ac369755faffb57a2ea84b6851e51359'
             'bdd2bccdf2d0b782455138c37c80f7b842f9d862d93e94e41838166136af4018'
             'd92d1ebb84da58529793bc6a52e6c3a2704206d0dc9512d8cadf7bb99c3ad8a0'
             '732537ad184eba597b56b2a4a9d5ba9060bad37265a9c975f737a74654f57fd0'
@@ -57,7 +69,7 @@ sha256sums=('cdcc7c74baada5c4e84aa55c2867e535a30f458f66eb2cbb7dacf8e2a2bde246'
             '7b11e57a4de7467933fcbfa1e409e5ca70761e065b22b17a38b611bad86cde30'
             '71ee44e02783c971bdb2951bf26c3bff3e4f3d4cbb31e49dfc84f359c22878b0'
             '64b0b9bf98beb6ddcf3cabce2bb18d2cbbc669b0e0327777e3749af405c593fa'
-            '882d317f1bfd9e64bf0bd54c4c7f1f2d074141faeb8b9274c1d9ace1f58cb534'
+            '071043bc7951cf21515afccea4952a1964a519acd87bf673d333248adb66355c'
             '0d1e35139083c4cef7d914f5567a25c0b56b9308b1dd209311570524a93629f1')
 
 package() {
@@ -68,7 +80,8 @@ package() {
     install -Dm644 "$srcdir/sunisupos.plymouth" "$theme_dir/sunisupos.plymouth"
     install -Dm644 "$srcdir/sunisupos.script" "$theme_dir/sunisupos.script"
 
-    for asset in symbol wordmark glow progress-box progress-bar dialog-box entry bullet lock; do
+    for asset in symbol symbol-shell symbol-sun symbol-rays wordmark glow \
+        progress-box progress-bar dialog-box entry bullet lock; do
         install -Dm644 "$srcdir/$asset.png" "$theme_dir/$asset.png"
     done
 
@@ -79,7 +92,8 @@ package() {
     install -Dm644 "$srcdir/preview.png" \
         "$pkgdir/usr/share/doc/$pkgname/preview.png"
 
-    for asset in symbol-light wordmark-light glow progress-box progress-bar \
+    for asset in symbol-light symbol-shell symbol-sun symbol-rays wordmark-light \
+        glow progress-box progress-bar \
         dialog-box entry bullet lock preview; do
         install -Dm644 "$srcdir/$asset.svg" \
             "$pkgdir/usr/share/doc/$pkgname/sources/$asset.svg"
