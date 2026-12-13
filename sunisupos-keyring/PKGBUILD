@@ -1,0 +1,22 @@
+# Maintainer: SunisUpOS Project <mylastarch@dccathome.com>
+pkgname=sunisupos-keyring
+pkgver=20261213
+pkgrel=1
+pkgdesc='SunisUpOS package-signing public keys with MYLASTARCH transition compatibility'
+arch=('any')
+url='https://github.com/mylastarch'
+license=('GPL-3.0-or-later')
+install='sunisupos-keyring.install'
+provides=('mylastarch-keyring')
+conflicts=('mylastarch-keyring')
+replaces=('mylastarch-keyring')
+source=('sunisupos.gpg' 'mylastarch.gpg')
+sha256sums=('38d6ebadfbf87ec6ce6108937ca795e162df8cf2ea228177c92c045e448bcdce'
+            '38d6ebadfbf87ec6ce6108937ca795e162df8cf2ea228177c92c045e448bcdce')
+
+package() {
+    install -Dm644 "$srcdir/sunisupos.gpg" \
+        "$pkgdir/usr/share/pacman/keyrings/sunisupos.gpg"
+    install -Dm644 "$srcdir/mylastarch.gpg" \
+        "$pkgdir/usr/share/pacman/keyrings/mylastarch.gpg"
+}

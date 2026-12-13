@@ -1,0 +1,19 @@
+old_fingerprint='97EFD43528962710B9E6ED2EC8B25E49B0428123'
+new_fingerprint='8AAE0E318E1D0CC67E0701D61586944F88E28C65'
+keyring_file='/usr/share/pacman/keyrings/sunisupos.gpg'
+
+install_sunisupos_keys() {
+    pacman-key --init
+    pacman-key --add "$keyring_file"
+    pacman-key --populate
+    pacman-key --lsign-key "$old_fingerprint"
+    pacman-key --lsign-key "$new_fingerprint"
+}
+
+post_install() {
+    install_sunisupos_keys
+}
+
+post_upgrade() {
+    install_sunisupos_keys
+}
