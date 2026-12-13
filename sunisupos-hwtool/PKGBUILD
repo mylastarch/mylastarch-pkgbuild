@@ -1,0 +1,35 @@
+# Maintainer: SunisUpOS Project <mylastarch@dccathome.com>
+# Hardware-profile design inspired by EndeavourOS eos-hwtool (GPL-3.0).
+
+pkgname=sunisupos-hwtool
+pkgver=1.0.0
+pkgrel=1
+pkgdesc='SunisUpOS GPU, virtual-machine, and Broadcom wireless driver manager'
+arch=('any')
+url='https://github.com/mylastarch'
+license=('GPL-3.0-or-later')
+depends=('bash' 'mkinitcpio' 'pacman' 'pciutils' 'python' 'systemd')
+optdepends=('dkms: build DKMS drivers such as broadcom-wl and nvidia-open'
+            'linux-headers: build DKMS drivers for the standard Arch kernel'
+            'sudo: run package-management operations from a desktop account')
+provides=('mylastarch-hwtool')
+conflicts=('mylastarch-hwtool')
+replaces=('mylastarch-hwtool')
+source=('sunisupos-hwtool'
+        'mylastarch-hwtool'
+        'sunisupos-hwtool.bash-completion'
+        'NOTICE')
+sha256sums=('5dd33a5ebe110b489faf0957572a952c0a15493d98ba812b0a3c8e6a692092fb'
+            '6dc44d6a21ad4c3c005e1a26b91efdde92f505f870de5663089a2710246f9db4'
+            'd57a30741a98af6488b2c3fe9aefd583638d127b7ead0ffed8204354c5318eff'
+            '2d2eddea2a11eae480e4b746f085e61741f6017935e6a5ff30696283091ff686')
+
+package() {
+    install -Dm755 "$srcdir/sunisupos-hwtool" "$pkgdir/usr/bin/sunisupos-hwtool"
+    install -Dm755 "$srcdir/mylastarch-hwtool" "$pkgdir/usr/bin/mylastarch-hwtool"
+    install -Dm644 "$srcdir/sunisupos-hwtool.bash-completion" \
+        "$pkgdir/usr/share/bash-completion/completions/sunisupos-hwtool"
+    ln -s sunisupos-hwtool \
+        "$pkgdir/usr/share/bash-completion/completions/mylastarch-hwtool"
+    install -Dm644 "$srcdir/NOTICE" "$pkgdir/usr/share/doc/$pkgname/NOTICE"
+}

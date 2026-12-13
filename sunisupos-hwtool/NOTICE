@@ -1,0 +1,9 @@
+MyLastArch Hardware Tool notices
+
+This package is distributed under the GNU General Public License, version 3
+or, at your option, any later version. On Arch Linux, the common GPLv3 text is
+installed at /usr/share/licenses/common/GPL3/license.txt.
+
+The hardware-profile design was inspired by EndeavourOS eos-hwtool, whose
+PKGBUILD declares the GPL3 license. This MyLastArch implementation is an
+independent adaptation for mkinitcpio and Broadcom wireless support.

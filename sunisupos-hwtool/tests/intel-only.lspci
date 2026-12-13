@@ -1,0 +1,7 @@
+Slot:	00:02.0
+Class:	VGA compatible controller [0300]
+Vendor:	Intel Corporation [8086]
+Device:	UHD Graphics 620 [5917]
+Driver:	i915
+Module:	i915
+

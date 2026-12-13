@@ -1,0 +1,24 @@
+# Maintainer: SunisUpOS Project <mylastarch@dccathome.com>
+pkgname=sunisupos-calamares-config
+pkgver=0.1.0
+pkgrel=1
+pkgdesc='Calamares configuration for SunisUpOS'
+arch=('x86_64')
+url='https://github.com/mylastarch/mylastarch-calamares-config'
+license=('GPL-3.0-or-later')
+makedepends=('git')
+provides=('mylastarch-calamares-config')
+conflicts=('mylastarch-calamares-config')
+replaces=('mylastarch-calamares-config')
+options=(!strip !emptydirs)
+source=('calamares-config-source::git+https://github.com/mylastarch/mylastarch-calamares-config.git')
+sha256sums=('SKIP')
+
+package() {
+    install -d "$pkgdir/etc"
+    cp -a "$srcdir/calamares-config-source/etc/." "$pkgdir/etc/"
+    if [[ -d $srcdir/calamares-config-source/usr ]]; then
+        install -d "$pkgdir/usr"
+        cp -a "$srcdir/calamares-config-source/usr/." "$pkgdir/usr/"
+    fi
+}

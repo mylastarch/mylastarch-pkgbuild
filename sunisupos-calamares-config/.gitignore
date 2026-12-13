@@ -1,0 +1,4 @@
+/calamares-config-source/
+/src/
+/pkg/
+/*.pkg.tar.*
