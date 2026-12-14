@@ -1,7 +1,7 @@
 # Maintainer: SunisUpOS Project <mylastarch@dccathome.com>
 pkgname=sunisupos-keyring
 pkgver=20261213
-pkgrel=1
+pkgrel=2
 pkgdesc='SunisUpOS package-signing public keys with MYLASTARCH transition compatibility'
 arch=('any')
 url='https://github.com/mylastarch'
@@ -10,13 +10,30 @@ install='sunisupos-keyring.install'
 provides=('mylastarch-keyring')
 conflicts=('mylastarch-keyring')
 replaces=('mylastarch-keyring')
-source=('sunisupos.gpg' 'mylastarch.gpg')
+source=('sunisupos.gpg'
+        'sunisupos-trusted'
+        'sunisupos-revoked'
+        'mylastarch.gpg'
+        'mylastarch-trusted'
+        'mylastarch-revoked')
 sha256sums=('38d6ebadfbf87ec6ce6108937ca795e162df8cf2ea228177c92c045e448bcdce'
-            '38d6ebadfbf87ec6ce6108937ca795e162df8cf2ea228177c92c045e448bcdce')
+            'fb912d47b29fd6bc02c1cbb8438b96dde2f2093e564d4587c12ea9e78952c7d5'
+            'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855'
+            '38d6ebadfbf87ec6ce6108937ca795e162df8cf2ea228177c92c045e448bcdce'
+            'fb912d47b29fd6bc02c1cbb8438b96dde2f2093e564d4587c12ea9e78952c7d5'
+            'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855')
 
 package() {
     install -Dm644 "$srcdir/sunisupos.gpg" \
         "$pkgdir/usr/share/pacman/keyrings/sunisupos.gpg"
+    install -Dm644 "$srcdir/sunisupos-trusted" \
+        "$pkgdir/usr/share/pacman/keyrings/sunisupos-trusted"
+    install -Dm644 "$srcdir/sunisupos-revoked" \
+        "$pkgdir/usr/share/pacman/keyrings/sunisupos-revoked"
     install -Dm644 "$srcdir/mylastarch.gpg" \
         "$pkgdir/usr/share/pacman/keyrings/mylastarch.gpg"
+    install -Dm644 "$srcdir/mylastarch-trusted" \
+        "$pkgdir/usr/share/pacman/keyrings/mylastarch-trusted"
+    install -Dm644 "$srcdir/mylastarch-revoked" \
+        "$pkgdir/usr/share/pacman/keyrings/mylastarch-revoked"
 }

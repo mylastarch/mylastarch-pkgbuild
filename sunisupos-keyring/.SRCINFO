@@ -1,7 +1,7 @@
 pkgbase = sunisupos-keyring
 	pkgdesc = SunisUpOS package-signing public keys with MYLASTARCH transition compatibility
 	pkgver = 20261213
-	pkgrel = 1
+	pkgrel = 2
 	url = https://github.com/mylastarch
 	install = sunisupos-keyring.install
 	arch = any
@@ -10,8 +10,16 @@ pkgbase = sunisupos-keyring
 	conflicts = mylastarch-keyring
 	replaces = mylastarch-keyring
 	source = sunisupos.gpg
+	source = sunisupos-trusted
+	source = sunisupos-revoked
 	source = mylastarch.gpg
+	source = mylastarch-trusted
+	source = mylastarch-revoked
 	sha256sums = 38d6ebadfbf87ec6ce6108937ca795e162df8cf2ea228177c92c045e448bcdce
+	sha256sums = fb912d47b29fd6bc02c1cbb8438b96dde2f2093e564d4587c12ea9e78952c7d5
+	sha256sums = e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
 	sha256sums = 38d6ebadfbf87ec6ce6108937ca795e162df8cf2ea228177c92c045e448bcdce
+	sha256sums = fb912d47b29fd6bc02c1cbb8438b96dde2f2093e564d4587c12ea9e78952c7d5
+	sha256sums = e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
 
 pkgname = sunisupos-keyring
