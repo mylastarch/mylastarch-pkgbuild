@@ -5,6 +5,8 @@ the theme in both `/usr/share/grub/themes/sunisupos` and
 `/boot/grub/themes/sunisupos` so it remains available early in the boot process.
 The branding is centered in the open area between the boot-menu panel and the
 right edge of a 16:9 display.
+The boot menu uses 56% of the screen width so its selected-item highlight stays
+inside the left panel at widescreen and narrower firmware resolutions.
 The background uses proportional `fitwidth` scaling so narrower firmware video
 modes retain the complete composition instead of cropping the right-side mark.
 

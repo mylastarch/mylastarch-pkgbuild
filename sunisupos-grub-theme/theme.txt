@@ -10,7 +10,7 @@ desktop-color: "#17233b"
 + boot_menu {
     left = 11%
     top = 29%
-    width = 64%
+    width = 56%
     height = 48%
     item_color = "#f7f4ec"
     selected_item_color = "#17233b"
