@@ -1,7 +1,7 @@
 # Maintainer: SunisUpOS Project <mylastarch@dccathome.com>
 pkgname=sunisupos-migration
 pkgver=0.1.0
-pkgrel=2
+pkgrel=3
 pkgdesc='Guided migration from MYLASTARCH or a converted Arch KDE system to SunisUpOS'
 arch=('any')
 url='https://github.com/mylastarch/mylastarch-1.0'
@@ -12,7 +12,7 @@ optdepends=(
   'sunisupos-grub-theme: SunisUpOS GRUB artwork for systems using GRUB'
   'sunisupos-plymouth-theme: SunisUpOS graphical boot artwork'
 )
-source=('sunisupos-source::git+https://github.com/mylastarch/mylastarch-1.0.git#commit=a0ce54a')
+source=('sunisupos-source::git+https://github.com/mylastarch/mylastarch-1.0.git#commit=6313b95')
 b2sums=('SKIP')
 
 package() {
@@ -41,6 +41,7 @@ package() {
     etc/systemd/system/plm-wallpaper-sync.service \
     etc/systemd/system/sunisupos-arch-update-safety.service \
     usr/local/libexec/plm-wallpaper-sync \
+    usr/share/applications/sunisupos-xscreensaver-settings.desktop \
     usr/share/icons/hicolor/scalable/apps/sunisupos.svg \
     usr/share/doc/sunisupos/welcome.html \
     var/lib/plasmalogin/wallpapers/sunisupos.jpg; do
@@ -59,9 +60,9 @@ package() {
     usr/local/sbin/mylastarch-grub-kernel-titles \
     usr/local/sbin/mylastarch-refresh-grub \
     usr/local/sbin/mylastarch-arch-update-safety \
-    usr/share/kio/servicemenus/mylastarch-actions.desktop \
-    usr/share/kio/servicemenus/mylastarch-convert-image.desktop \
-    usr/share/kio/servicemenus/mylastarch-hidden-files.desktop; do
+    usr/share/kio/servicemenus/sunisupos-actions.desktop \
+    usr/share/kio/servicemenus/sunisupos-convert-image.desktop \
+    usr/share/kio/servicemenus/sunisupos-hidden-files.desktop; do
     install -Dm755 "$source_root/archiso/airootfs/$relative" "$payload/$relative"
   done
 
