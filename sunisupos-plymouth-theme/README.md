@@ -4,7 +4,11 @@ This package provides the SunisUpOS Rising U startup theme for Plymouth. It
 includes a responsive boot splash, a progress indicator, and an accessible
 password dialogue for encrypted-disk prompts. During startup, the sun rises
 gently inside the stationary `U`, its rays pulse, and the surrounding glow
-breathes softly.
+breathes softly. The enhanced animation assembles the mark in three visible
+stages: the U shell enters from the left, the sun drops into the center, and
+the rays enter from the right. The completed symbol continues with a stronger
+sun-rise and glow pulse so activity remains easy to see during the rest of the
+boot.
 
 The package installs `sunisupos-enable-plymouth`, which:
 

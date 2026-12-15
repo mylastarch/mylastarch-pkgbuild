@@ -5,6 +5,7 @@ Window.SetBackgroundBottomColor(0.063, 0.098, 0.169);
 
 status = "normal";
 animation.angle = 0;
+animation.build = 0;
 
 glow.image = Image("glow.png");
 glow.sprite = Sprite(glow.image);
@@ -63,6 +64,11 @@ fun position_normal_elements()
   }
 
 position_normal_elements();
+glow.sprite.SetOpacity(0.20);
+symbol.shell_sprite.SetOpacity(0);
+symbol.sun_sprite.SetOpacity(0);
+symbol.rays_sprite.SetOpacity(0);
+wordmark.sprite.SetOpacity(0);
 
 fun set_normal_opacity(opacity)
   {
@@ -81,13 +87,72 @@ fun refresh_callback()
     position_normal_elements();
     if (status == "normal")
       {
-        animation.angle += 0.025;
-        glow_opacity = 0.58 + ((Math.Cos(animation.angle) + 1) * 0.14);
-        glow.sprite.SetOpacity(glow_opacity);
-        rise = (Math.Cos(animation.angle) + 1) * 5;
-        symbol.sun_sprite.SetPosition(symbol.x, symbol.y - rise, 9);
-        ray_opacity = 0.55 + ((Math.Cos(animation.angle) + 1) * 0.225);
-        symbol.rays_sprite.SetOpacity(ray_opacity);
+        animation.angle += 0.08;
+
+        # Assemble the Rising U in three clearly visible stages: the shell
+        # enters from the left, the sun drops into it, and the rays arrive
+        # from the right. The wordmark follows after the symbol is formed.
+        if (animation.build < 1)
+          {
+            animation.build += 0.018;
+
+            shell_phase = animation.build * 3.4;
+            if (shell_phase > 1)
+              shell_phase = 1;
+
+            sun_phase = (animation.build - 0.18) * 3.4;
+            if (sun_phase < 0)
+              sun_phase = 0;
+            if (sun_phase > 1)
+              sun_phase = 1;
+
+            rays_phase = (animation.build - 0.42) * 3.2;
+            if (rays_phase < 0)
+              rays_phase = 0;
+            if (rays_phase > 1)
+              rays_phase = 1;
+
+            wordmark_phase = (animation.build - 0.62) * 2.7;
+            if (wordmark_phase < 0)
+              wordmark_phase = 0;
+            if (wordmark_phase > 1)
+              wordmark_phase = 1;
+
+            symbol.shell_sprite.SetPosition(
+                symbol.x - ((1 - shell_phase) * 230),
+                symbol.y + ((1 - shell_phase) * 55), 10);
+            symbol.shell_sprite.SetOpacity(shell_phase);
+
+            symbol.sun_sprite.SetPosition(
+                symbol.x, symbol.y - ((1 - sun_phase) * 210), 9);
+            symbol.sun_sprite.SetOpacity(sun_phase);
+
+            symbol.rays_sprite.SetPosition(
+                symbol.x + ((1 - rays_phase) * 230),
+                symbol.y - ((1 - rays_phase) * 40), 11);
+            symbol.rays_sprite.SetOpacity(rays_phase);
+
+            wordmark.sprite.SetPosition(
+                center_x - wordmark.image.GetWidth() / 2,
+                center_y + 35 + ((1 - wordmark_phase) * 70), 10);
+            wordmark.sprite.SetOpacity(wordmark_phase);
+            glow.sprite.SetOpacity(0.20 + (wordmark_phase * 0.55));
+          }
+        else
+          {
+            # Keep the completed mark visibly alive throughout the rest of
+            # the boot instead of settling into an almost-static image.
+            pulse = (Math.Cos(animation.angle) + 1) / 2;
+            glow.sprite.SetOpacity(0.42 + (pulse * 0.43));
+            symbol.shell_sprite.SetPosition(symbol.x,
+                                             symbol.y + (pulse * 3), 10);
+            symbol.sun_sprite.SetPosition(symbol.x,
+                                           symbol.y - 6 - (pulse * 11), 9);
+            symbol.rays_sprite.SetPosition(symbol.x,
+                                            symbol.y - 2 - (pulse * 7), 11);
+            symbol.rays_sprite.SetOpacity(0.45 + (pulse * 0.55));
+            wordmark.sprite.SetOpacity(0.82 + (pulse * 0.18));
+          }
       }
   }
 
