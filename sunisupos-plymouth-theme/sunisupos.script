@@ -87,14 +87,14 @@ fun refresh_callback()
     position_normal_elements();
     if (status == "normal")
       {
-        animation.angle += 0.08;
+        animation.angle += 0.06;
 
         # Assemble the Rising U in three clearly visible stages: the shell
         # enters from the left, the sun drops into it, and the rays arrive
         # from the right. The wordmark follows after the symbol is formed.
         if (animation.build < 1)
           {
-            animation.build += 0.018;
+            animation.build += 0.014;
 
             shell_phase = animation.build * 3.4;
             if (shell_phase > 1)
