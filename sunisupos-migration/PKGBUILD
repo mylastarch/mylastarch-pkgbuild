@@ -1,7 +1,7 @@
 # Maintainer: SunisUpOS Project <mylastarch@dccathome.com>
 pkgname=sunisupos-migration
 pkgver=0.1.0
-pkgrel=3
+pkgrel=4
 pkgdesc='Guided migration from MYLASTARCH or a converted Arch KDE system to SunisUpOS'
 arch=('any')
 url='https://github.com/mylastarch/mylastarch-1.0'
@@ -12,7 +12,7 @@ optdepends=(
   'sunisupos-grub-theme: SunisUpOS GRUB artwork for systems using GRUB'
   'sunisupos-plymouth-theme: SunisUpOS graphical boot artwork'
 )
-source=('sunisupos-source::git+https://github.com/mylastarch/mylastarch-1.0.git#commit=6313b95')
+source=('sunisupos-source::git+https://github.com/mylastarch/mylastarch-1.0.git#commit=1fee5b7')
 b2sums=('SKIP')
 
 package() {
