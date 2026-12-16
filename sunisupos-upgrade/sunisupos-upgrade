@@ -1,0 +1,114 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+STATE_DIR=/var/lib/sunisupos-upgrade
+STATUS_FILE=$STATE_DIR/status
+LOG_FILE=/var/log/sunisupos-upgrade.log
+PACMAN_LOCK=/var/lib/pacman/db.lck
+STARTED_AT=$(date --iso-8601=seconds)
+
+if (( EUID != 0 )); then
+    printf '%s must be run as root.\n' "${0##*/}" >&2
+    exit 1
+fi
+
+install -d -m 0755 "$STATE_DIR"
+touch "$LOG_FILE"
+chmod 0644 "$LOG_FILE"
+exec > >(tee -a "$LOG_FILE") 2>&1
+
+write_status() {
+    local result=$1 message=$2
+    {
+        printf 'Result=%s\n' "$result"
+        printf 'Message=%s\n' "$message"
+        printf 'StartedAt=%s\n' "$STARTED_AT"
+        printf 'FinishedAt=%s\n' "$(date --iso-8601=seconds)"
+    } > "$STATUS_FILE"
+    chmod 0644 "$STATUS_FILE"
+}
+
+fail() {
+    local message=$1
+    printf '\nERROR: %s\n' "$message" >&2
+    write_status failed "$message"
+    exit 1
+}
+
+on_error() {
+    local line=$1 status=$2
+    write_status failed "command failed at line $line with status $status"
+    printf '\nUpgrade failed at line %s with status %s.\n' "$line" "$status" >&2
+    printf 'Review %s or: journalctl -u sunisupos-upgrade.service\n' "$LOG_FILE" >&2
+    exit "$status"
+}
+trap 'on_error "$LINENO" "$?"' ERR
+
+printf '\nSunisUpOS one-command upgrade\n'
+printf 'Started: %s\n' "$STARTED_AT"
+
+for ((attempt = 0; attempt < 300; attempt++)); do
+    [[ ! -e $PACMAN_LOCK ]] && break
+    if (( attempt == 0 )); then
+        printf 'Waiting for the package transaction to finish...\n'
+    fi
+    sleep 1
+done
+[[ ! -e $PACMAN_LOCK ]] || fail 'pacman remained locked for five minutes'
+
+[[ -r /etc/os-release ]] || fail '/etc/os-release is missing'
+source_id=$(sed -n 's/^ID=//p' /etc/os-release | head -n1 | tr -d '"')
+case $source_id in
+    mylastarch|sunisupos) ;;
+    *)
+        fail "unsupported system ID '$source_id'; this package is only for MYLASTARCH or SunisUpOS"
+        ;;
+esac
+
+for command in sunisupos-migrate sunisupos-enable-plymouth \
+    plymouth-set-default-theme mkinitcpio lsinitcpio; do
+    command -v "$command" >/dev/null || fail "required command is missing: $command"
+done
+
+printf '\n==> Applying the full SunisUpOS migration\n'
+sunisupos-migrate --full-identity
+
+printf '\n==> Selecting and rebuilding the SunisUpOS Plymouth theme\n'
+sunisupos-enable-plymouth
+
+printf '\n==> Verifying Plymouth configuration\n'
+[[ $(plymouth-set-default-theme) == sunisupos ]] || \
+    fail 'SunisUpOS is not the selected Plymouth theme'
+
+hook_line=$(grep -m1 '^HOOKS=(' /etc/mkinitcpio.conf || true)
+[[ " $hook_line " == *' plymouth '* ]] || \
+    fail 'the plymouth hook is missing from /etc/mkinitcpio.conf'
+
+if [[ -f /etc/default/grub ]]; then
+    grub_line=$(grep -m1 '^GRUB_CMDLINE_LINUX_DEFAULT=' /etc/default/grub || true)
+    [[ " $grub_line " == *' splash'* || " $grub_line " == *'splash '* ]] || \
+        fail 'splash is missing from the GRUB default kernel command line'
+fi
+
+shopt -s nullglob
+images=(/boot/initramfs-*.img)
+verified=0
+for image in "${images[@]}"; do
+    [[ $image == *-fallback.img ]] && continue
+    listing=$(lsinitcpio "$image")
+    if ! grep -Fq 'plymouth/themes/sunisupos/sunisupos.plymouth' <<< "$listing"; then
+        fail "the SunisUpOS Plymouth theme is missing from $image"
+    fi
+    printf 'Verified SunisUpOS Plymouth assets in %s\n' "$image"
+    ((verified += 1))
+done
+(( verified > 0 )) || fail 'no normal initramfs images were found in /boot'
+
+write_status success 'migration and Plymouth verification completed'
+trap - ERR
+
+printf '\nSunisUpOS upgrade completed successfully.\n'
+printf 'Verified %d normal initramfs image(s).\n' "$verified"
+printf 'Reboot when convenient to load the new identity and boot artwork.\n'
+printf 'Status: %s\n' "$STATUS_FILE"
+printf 'Log: %s\n' "$LOG_FILE"

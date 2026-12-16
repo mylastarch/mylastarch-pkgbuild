@@ -1,0 +1,26 @@
+pkgbase = sunisupos-upgrade
+	pkgdesc = One-command MYLASTARCH to SunisUpOS migration and boot repair
+	pkgver = 1.0.0
+	pkgrel = 1
+	url = https://github.com/mylastarch
+	install = sunisupos-upgrade.install
+	arch = any
+	license = GPL-3.0-or-later
+	depends = bash
+	depends = coreutils
+	depends = grep
+	depends = mkinitcpio
+	depends = systemd
+	depends = sunisupos-keyring
+	depends = sunisupos-migration>=0.1.0-5
+	depends = sunisupos-grub-theme>=1.0.0-6
+	depends = sunisupos-plymouth-theme>=1.0.0-4
+	depends = sunisupos-hwtool>=1.0.0-1
+	source = sunisupos-upgrade
+	source = sunisupos-upgrade.service
+	source = README.md
+	sha256sums = a61a08efc7e54fbaeb2183168197f208151fea6eac28d76860f3d3fc897f366b
+	sha256sums = 8c112ce9f1427f10dd4a4976a8dda1b6e68387229258f1b669283b846c6f38af
+	sha256sums = 0ad83245ee54340d3bc1a75a8df4b2053869dcb190c43f21dc10f4f5be50cebb
+
+pkgname = sunisupos-upgrade

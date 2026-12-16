@@ -1,0 +1,38 @@
+# Maintainer: SunisUpOS Project <mylastarch@dccathome.com>
+pkgname=sunisupos-upgrade
+pkgver=1.0.0
+pkgrel=1
+pkgdesc='One-command MYLASTARCH to SunisUpOS migration and boot repair'
+arch=('any')
+url='https://github.com/mylastarch'
+license=('GPL-3.0-or-later')
+depends=(
+  'bash'
+  'coreutils'
+  'grep'
+  'mkinitcpio'
+  'systemd'
+  'sunisupos-keyring'
+  'sunisupos-migration>=0.1.0-5'
+  'sunisupos-grub-theme>=1.0.0-6'
+  'sunisupos-plymouth-theme>=1.0.0-4'
+  'sunisupos-hwtool>=1.0.0-1'
+)
+install='sunisupos-upgrade.install'
+source=(
+  'sunisupos-upgrade'
+  'sunisupos-upgrade.service'
+  'README.md'
+)
+sha256sums=('a61a08efc7e54fbaeb2183168197f208151fea6eac28d76860f3d3fc897f366b'
+            '8c112ce9f1427f10dd4a4976a8dda1b6e68387229258f1b669283b846c6f38af'
+            '0ad83245ee54340d3bc1a75a8df4b2053869dcb190c43f21dc10f4f5be50cebb')
+
+package() {
+  install -Dm755 "$srcdir/sunisupos-upgrade" \
+    "$pkgdir/usr/bin/sunisupos-upgrade"
+  install -Dm644 "$srcdir/sunisupos-upgrade.service" \
+    "$pkgdir/usr/lib/systemd/system/sunisupos-upgrade.service"
+  install -Dm644 "$srcdir/README.md" \
+    "$pkgdir/usr/share/doc/$pkgname/README.md"
+}

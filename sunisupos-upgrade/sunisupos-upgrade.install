@@ -1,0 +1,27 @@
+queue_upgrade() {
+    if [[ -d /run/systemd/system ]]; then
+        systemctl daemon-reload
+        systemctl reset-failed sunisupos-upgrade.service 2>/dev/null || true
+        systemctl start --no-block sunisupos-upgrade.service
+        echo 'The SunisUpOS migration has been queued.'
+        echo 'Follow it with: systemctl status sunisupos-upgrade.service'
+        echo 'Detailed log: /var/log/sunisupos-upgrade.log'
+    else
+        echo 'No running systemd instance was detected.'
+        echo 'After booting, run: sudo systemctl start sunisupos-upgrade.service'
+    fi
+}
+
+post_install() {
+    queue_upgrade
+}
+
+post_upgrade() {
+    queue_upgrade
+}
+
+post_remove() {
+    if [[ -d /run/systemd/system ]]; then
+        systemctl daemon-reload
+    fi
+}

@@ -1,0 +1,9 @@
+[Unit]
+Description=Complete the MYLASTARCH to SunisUpOS upgrade
+Documentation=file:/usr/share/doc/sunisupos-upgrade/README.md
+After=local-fs.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/sunisupos-upgrade
+TimeoutStartSec=30min
