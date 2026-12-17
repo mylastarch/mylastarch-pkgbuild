@@ -27,6 +27,11 @@ output is saved in `/var/log/sunisupos-upgrade.log`.
 
 Do not reboot until the status file contains `Result=success`.
 
+An exclusive process lock prevents package hooks, service starts, or manual
+invocations from running GRUB and initramfs generation concurrently. If an
+upgrade is already active, additional invocations exit without disturbing its
+result.
+
 The operation is safe to rerun on an already migrated SunisUpOS installation.
 It deliberately refuses ordinary Arch installations and converter-created Arch
 systems so their identity cannot be changed accidentally.

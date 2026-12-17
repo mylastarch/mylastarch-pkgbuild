@@ -5,5 +5,5 @@ After=local-fs.target
 
 [Service]
 Type=oneshot
-ExecStart=/usr/bin/systemd-inhibit --what=shutdown:sleep --who=SunisUpOS\ Upgrade --why=Migration\ and\ boot\ verification\ are\ still\ running --mode=block /usr/bin/sunisupos-upgrade
+ExecStart=/usr/bin/systemd-inhibit --what=shutdown:sleep --who=SunisUpOS-upgrade --why=Migration-and-boot-verification-in-progress --mode=block /usr/bin/sunisupos-upgrade
 TimeoutStartSec=30min

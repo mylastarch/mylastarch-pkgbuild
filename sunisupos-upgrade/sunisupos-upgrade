@@ -12,6 +12,13 @@ if (( EUID != 0 )); then
     exit 1
 fi
 
+install -d -m 0755 /run/lock
+exec 9>/run/lock/sunisupos-upgrade.lock
+if ! flock -n 9; then
+    printf 'Another SunisUpOS upgrade is already running; this invocation will exit.\n'
+    exit 0
+fi
+
 install -d -m 0755 "$STATE_DIR"
 touch "$LOG_FILE"
 chmod 0644 "$LOG_FILE"
