@@ -13,7 +13,9 @@ the package transaction to release the pacman lock, then runs the full identity
 migration, rebuilds the Plymouth configuration, and confirms the SunisUpOS
 theme is embedded in every normal initramfs image.
 
-The computer is never rebooted automatically. Monitor progress with:
+The computer is never rebooted automatically. A shutdown and sleep inhibitor
+remains active while migration, initramfs rebuilding, GRUB regeneration, and
+verification are running. Monitor progress with:
 
 ```bash
 systemctl status sunisupos-upgrade.service
@@ -22,6 +24,8 @@ journalctl -fu sunisupos-upgrade.service
 
 Results are also written to `/var/lib/sunisupos-upgrade/status` and the full
 output is saved in `/var/log/sunisupos-upgrade.log`.
+
+Do not reboot until the status file contains `Result=success`.
 
 The operation is safe to rerun on an already migrated SunisUpOS installation.
 It deliberately refuses ordinary Arch installations and converter-created Arch

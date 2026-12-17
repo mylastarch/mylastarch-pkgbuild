@@ -1,7 +1,7 @@
 # Maintainer: SunisUpOS Project <mylastarch@dccathome.com>
 pkgname=sunisupos-upgrade
 pkgver=1.0.0
-pkgrel=1
+pkgrel=2
 pkgdesc='One-command MYLASTARCH to SunisUpOS migration and boot repair'
 arch=('any')
 url='https://github.com/mylastarch'
@@ -25,8 +25,8 @@ source=(
   'README.md'
 )
 sha256sums=('a61a08efc7e54fbaeb2183168197f208151fea6eac28d76860f3d3fc897f366b'
-            '8c112ce9f1427f10dd4a4976a8dda1b6e68387229258f1b669283b846c6f38af'
-            '0ad83245ee54340d3bc1a75a8df4b2053869dcb190c43f21dc10f4f5be50cebb')
+            '441fa588f070cf098f3576ef5f3d99d78cc31499b8750dd31847df07b5e70892'
+            '6f7b658bd5999e0ceaea23de90d3c8cf8a7ff4627fd39f9d901f9e4d59280bf9')
 
 package() {
   install -Dm755 "$srcdir/sunisupos-upgrade" \

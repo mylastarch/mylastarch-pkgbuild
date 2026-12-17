@@ -4,7 +4,9 @@ queue_upgrade() {
         systemctl reset-failed sunisupos-upgrade.service 2>/dev/null || true
         systemctl start --no-block sunisupos-upgrade.service
         echo 'The SunisUpOS migration has been queued.'
+        echo 'DO NOT REBOOT until the service reports successful completion.'
         echo 'Follow it with: systemctl status sunisupos-upgrade.service'
+        echo 'Final result: /var/lib/sunisupos-upgrade/status'
         echo 'Detailed log: /var/log/sunisupos-upgrade.log'
     else
         echo 'No running systemd instance was detected.'
